@@ -14,8 +14,9 @@ function getIcon(name) {
   return SVG_ICONS[name] || SVG_ICONS.shield;
 }
 
-// Тактильный отклик
+// Тактильный отклик и клик
 function tactileTap() {
+  playClinicalClick(1050);
   if (navigator.vibrate) {
     try { navigator.vibrate(22); } catch (e) {}
   }
@@ -775,78 +776,240 @@ function restartQuiz() {
   renderQuizStep();
 }
 
-// 7. ИНТРО-ЗАСТАВКА (PREMIUM BIO-CODE SPLASH)
-let introSplashActive = true;
-
-function runIntroAnimation() {
-  const overlay = document.getElementById('introSplashOverlay');
-  if (!overlay) return;
-
-  // Если заставка уже просмотрена в текущей сессии — скрываем мгновенно
-  if (sessionStorage.getItem('kod_splash_seen')) {
-    overlay.style.display = 'none';
-    introSplashActive = false;
-    return;
+// 7. КЛИНИЧЕСКАЯ ЭКГ-ЗАСТАВКА И СИНТЕЗАТОР ЗВУКА
+let audioCtx = null;
+function getAudioContext() {
+  if (!audioCtx) {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
   }
-
-  const fill = document.getElementById('introFillBar');
-  const status = document.getElementById('introStatusText');
-  const percent = document.getElementById('introPercentText');
-
-  const steps = [
-    { pct: 35, text: 'Синтез базы нутрицевтиков...' },
-    { pct: 70, text: 'Калибровка формул чистоты...' },
-    { pct: 100, text: 'Баланс установлен' }
-  ];
-
-  let currentIdx = 0;
-  const interval = setInterval(() => {
-    if (!introSplashActive) {
-      clearInterval(interval);
-      return;
-    }
-
-    if (currentIdx < steps.length) {
-      const s = steps[currentIdx];
-      if (fill) fill.style.width = `${s.pct}%`;
-      if (status) status.textContent = s.text;
-      if (percent) percent.textContent = `${s.pct}%`;
-      currentIdx++;
-    } else {
-      clearInterval(interval);
-      setTimeout(() => {
-        dismissIntroSplash();
-      }, 350);
-    }
-  }, 360);
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+  return audioCtx;
 }
 
-function dismissIntroSplash() {
-  tactileTap();
-  introSplashActive = false;
+function playClinicalClick(freq = 1050) {
   try {
-    sessionStorage.setItem('kod_splash_seen', '1');
-  } catch (e) {}
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
 
-  const overlay = document.getElementById('introSplashOverlay');
-  if (overlay) {
-    overlay.classList.add('dismissed');
-    setTimeout(() => {
-      overlay.style.display = 'none';
-    }, 450);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.016);
+
+    gain.gain.setValueAtTime(0.045, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.018);
+  } catch (e) {}
+}
+
+function playScannerRevealChime() {
+  try {
+    const ctx = getAudioContext();
+    const now = ctx.currentTime;
+    [660, 990].forEach((f, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f, now + idx * 0.08);
+      gain.gain.setValueAtTime(0.04, now + idx * 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.14);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + idx * 0.08);
+      osc.stop(now + idx * 0.08 + 0.15);
+    });
+  } catch (e) {}
+}
+
+function evaluateEcgComplex(tNorm) {
+  let v = 0;
+  v += 0.14 * Math.exp(-Math.pow((tNorm - 0.16) / 0.032, 2));
+  v -= 0.12 * Math.exp(-Math.pow((tNorm - 0.28) / 0.012, 2));
+  v += 1.00 * Math.exp(-Math.pow((tNorm - 0.31) / 0.014, 2));
+  v -= 0.24 * Math.exp(-Math.pow((tNorm - 0.345) / 0.014, 2));
+  v += 0.26 * Math.exp(-Math.pow((tNorm - 0.56) / 0.055, 2));
+  return v;
+}
+
+function drawMillimeterGrid(ctx, w, h) {
+  const minor = 'rgba(59, 130, 88, 0.08)';
+  const major = 'rgba(59, 130, 88, 0.17)';
+  const step = 12;
+
+  ctx.strokeStyle = minor;
+  ctx.lineWidth = 1;
+  for (let x = step; x < w; x += step) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = step; y < h; y += step) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = major;
+  for (let x = step * 5; x < w; x += step * 5) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, h);
+    ctx.stroke();
+  }
+  for (let y = step * 5; y < h; y += step * 5) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(w, y);
+    ctx.stroke();
   }
 }
 
-// 8. Инициализация
+let splashAnimId = null;
+let splashCloseTimer = null;
+
+function runMedicalSplash() {
+  const splash = document.getElementById('splash-screen');
+  const stage = document.getElementById('splash-stage');
+  const fill = document.getElementById('splash-bar-fill');
+  const pctText = document.getElementById('splash-pct-text');
+  const statusText = document.getElementById('splash-status-text');
+  const canvas = document.getElementById('splash-ecg-canvas');
+
+  if (!splash || !stage || !canvas) return;
+
+  clearTimeout(splashCloseTimer);
+  cancelAnimationFrame(splashAnimId);
+
+  splash.classList.remove('hidden');
+  stage.classList.remove('phase-shield', 'phase-lens', 'phase-code', 'phase-title');
+  if (fill) fill.style.width = '0%';
+  if (pctText) pctText.textContent = '0%';
+
+  const rect = stage.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = rect.width || 360;
+  const h = rect.height || 420;
+  canvas.width = w * dpr;
+  canvas.height = h * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  const start = performance.now();
+  const totalMs = 3100;
+  let shieldTriggered = false;
+  let lensTriggered = false;
+  let codeTriggered = false;
+  let titleTriggered = false;
+
+  function frame(now) {
+    const elapsed = now - start;
+    const progress = Math.min(elapsed / totalMs, 1);
+    const eased = 1 - Math.pow(1 - progress, 2.1);
+
+    const baseline = h * 0.43;
+    const greenAccent = '#3B8258';
+    const navyAccent = '#0F3557';
+
+    ctx.clearRect(0, 0, w, h);
+    drawMillimeterGrid(ctx, w, h);
+
+    const dampFactor = progress > 0.55 ? Math.max(0.08, 1 - (progress - 0.55) / 0.45) : 1;
+    const sweepX = w * Math.min(progress * 1.18, 1);
+
+    ctx.beginPath();
+    for (let x = 0; x <= sweepX; x += 2) {
+      const cycle = (x / 108) % 1;
+      const centerBoost = Math.exp(-Math.pow((x - w * 0.5) / 55, 2)) * 0.35;
+      const localAmp = 54 * dampFactor * (1 + centerBoost);
+      const y = baseline - evaluateEcgComplex(cycle) * localAmp;
+      if (x === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = greenAccent;
+    ctx.lineWidth = 2.4;
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = progress > 0.72 ? Math.max(0.28, 1 - (progress - 0.72) * 2.2) : 0.92;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+
+    if (sweepX < w - 2) {
+      const curCycle = (sweepX / 108) % 1;
+      const curY = baseline - evaluateEcgComplex(curCycle) * 54 * dampFactor;
+      ctx.beginPath();
+      ctx.arc(sweepX, curY, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = navyAccent;
+      ctx.fill();
+    }
+
+    if (progress >= 0.22 && !shieldTriggered) {
+      shieldTriggered = true;
+      stage.classList.add('phase-shield');
+    }
+    if (progress >= 0.42 && !lensTriggered) {
+      lensTriggered = true;
+      stage.classList.add('phase-lens');
+      playScannerRevealChime();
+    }
+    if (progress >= 0.56 && !codeTriggered) {
+      codeTriggered = true;
+      stage.classList.add('phase-code');
+    }
+    if (progress >= 0.68 && !titleTriggered) {
+      titleTriggered = true;
+      stage.classList.add('phase-title');
+    }
+
+    const pct = Math.round(eased * 100);
+    if (fill) fill.style.width = pct + '%';
+    if (pctText) pctText.textContent = pct + '%';
+
+    if (statusText) {
+      if (pct < 30) statusText.textContent = 'Считывание ЭКГ-импульса...';
+      else if (pct < 58) statusText.textContent = 'Калибровка сканера чистоты состава...';
+      else if (pct < 88) statusText.textContent = 'Загрузка протоколов «Код Добавки»...';
+      else statusText.textContent = 'Информация • Чистота • Здоровье';
+    }
+
+    if (progress < 1) {
+      splashAnimId = requestAnimationFrame(frame);
+    } else {
+      splashCloseTimer = setTimeout(() => {
+        splash.classList.add('hidden');
+      }, 550);
+    }
+  }
+
+  splashAnimId = requestAnimationFrame(frame);
+}
+
+function skipSplash() {
+  playClinicalClick(940);
+  tactileTap();
+  clearTimeout(splashCloseTimer);
+  cancelAnimationFrame(splashAnimId);
+  const splash = document.getElementById('splash-screen');
+  if (splash) splash.classList.add('hidden');
+}
+
+// 8. Инициализация приложения
 document.addEventListener('DOMContentLoaded', () => {
   renderCarouselCards();
   renderQuizStep();
-  runIntroAnimation();
+  runMedicalSplash();
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       forceCloseModal();
-      dismissIntroSplash();
+      skipSplash();
     }
   });
 });
