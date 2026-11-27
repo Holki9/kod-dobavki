@@ -26,7 +26,7 @@
     *, *::before, *::after { -webkit-tap-highlight-color: transparent !important; outline: none !important; }
   </style>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=5.1">
+  <link rel="stylesheet" href="assets/css/style.css?v=5.2">
   <link rel="icon" type="image/png" href="assets/images/logo_transparent.png">
 </head>
 <body>
@@ -177,6 +177,10 @@
               <div class="stat-box">
                 <div class="stat-number">54 препарата</div>
                 <div class="stat-desc">Оригинальные составы и бренды</div>
+              </div>
+              <div class="stat-box" onclick="switchTab(4)" style="cursor: pointer;">
+                <div class="stat-number" style="color: var(--primary);">7 авторов</div>
+                <div class="stat-desc">Научный коллектив проекта</div>
               </div>
             </div>
           </div>
@@ -386,8 +390,8 @@
     <section class="screen-panel" id="screenPanel4">
       <div class="carousel-section-hdr" style="margin-bottom: 20px;">
         <div class="carousel-title-col">
-          <h2>Безопасность и правила</h2>
-          <p>Фундаментальные правила доказательной нутрициологии</p>
+          <h2>Безопасность и авторы</h2>
+          <p>Доказательная нутрициология, правила синергии и научный коллектив</p>
         </div>
       </div>
 
@@ -418,11 +422,104 @@
           </ul>
         </div>
       </div>
+
+      <!-- НАУЧНЫЙ КОЛЛЕКТИВ И АВТОРЫ ПРОЕКТА -->
+      <div class="team-section-box">
+        <div class="carousel-section-hdr" style="margin-bottom: 14px;">
+          <div class="carousel-title-col">
+            <div class="badge-tag" style="margin-bottom: 6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Авторы проекта
+            </div>
+            <h3 style="font-size: 17px; font-weight: 600; color: var(--text-title);">Научный коллектив «Код Добавки»</h3>
+            <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 3px;">
+              Команда исследователей, разработавшая доказательную фармакопейную базу, алгоритм персонального скрининга и систематизацию нутрицевтиков
+            </p>
+          </div>
+        </div>
+
+        <div class="team-grid">
+          <!-- 1. Кязимов Нурлан -->
+          <div class="team-card">
+            <div class="team-avatar">КН</div>
+            <div class="team-info">
+              <div class="team-name">Кязимов Нурлан</div>
+              <div class="team-role">Руководитель проекта • Доказательная фармакопея</div>
+              <span class="team-badge">Концепт и архитектура</span>
+            </div>
+          </div>
+
+          <!-- 2. Амбарцумян Мариета -->
+          <div class="team-card">
+            <div class="team-avatar">АМ</div>
+            <div class="team-info">
+              <div class="team-name">Амбарцумян Мариета</div>
+              <div class="team-role">Научный редактор • Клиническая нутрициология</div>
+              <span class="team-badge">Анализ доказательной базы</span>
+            </div>
+          </div>
+
+          <!-- 3. Кулунчакова Эльбике -->
+          <div class="team-card">
+            <div class="team-avatar">КЭ</div>
+            <div class="team-info">
+              <div class="team-name">Кулунчакова Эльбике</div>
+              <div class="team-role">Фармацевтический аналитик • Биодоступность форм</div>
+              <span class="team-badge">Оригинальные препараты</span>
+            </div>
+          </div>
+
+          <!-- 4. Даудова Мадина -->
+          <div class="team-card">
+            <div class="team-avatar">ДМ</div>
+            <div class="team-info">
+              <div class="team-name">Даудова Мадина</div>
+              <div class="team-role">Медицинский эксперт • Синергия и антагонизм</div>
+              <span class="team-badge">Регламенты совместимости</span>
+            </div>
+          </div>
+
+          <!-- 5. Дербеденева Екатерина -->
+          <div class="team-card">
+            <div class="team-avatar">ДЕ</div>
+            <div class="team-info">
+              <div class="team-name">Дербеденева Екатерина</div>
+              <div class="team-role">Клинический скрининг • Алгоритмы тестирования</div>
+              <span class="team-badge">Маршрутизация к врачам</span>
+            </div>
+          </div>
+
+          <!-- 6. Махмудова Оглангерек -->
+          <div class="team-card">
+            <div class="team-avatar">МО</div>
+            <div class="team-info">
+              <div class="team-name">Махмудова Оглангерек</div>
+              <div class="team-role">Фармаконадзор • Анализ противопоказаний</div>
+              <span class="team-badge">Протоколы безопасности</span>
+            </div>
+          </div>
+
+          <!-- 7. Чернова Анна -->
+          <div class="team-card">
+            <div class="team-avatar">ЧА</div>
+            <div class="team-info">
+              <div class="team-name">Чернова Анна</div>
+              <div class="team-role">Систематизация данных • Каталогизация нутрицевтиков</div>
+              <span class="team-badge">Фармакопейная база</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- Подвал сайта -->
     <footer class="site-footer">
-      Проект «Код Добавки» • Интерактивный научный путеводитель по БАДам и витаминам • 2026
+      <div style="margin-bottom: 6px; font-weight: 500;">
+        Научный коллектив: Кязимов Н., Амбарцумян М., Кулунчакова Э., Даудова М., Дербеденева Е., Махмудова О., Чернова А.
+      </div>
+      <div>
+        Проект «Код Добавки» • Доказательный научный путеводитель по БАДам и витаминам • 2026
+      </div>
     </footer>
 
   </div>
@@ -486,7 +583,7 @@
       </svg>
     </button>
 
-    <button class="nav-item" type="button" data-tab="4" aria-label="Правила и безопасность" title="Правила">
+    <button class="nav-item" type="button" data-tab="4" aria-label="Авторы и безопасность" title="О проекте">
       <svg viewBox="0 0 24 24">
         <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
       </svg>
@@ -495,6 +592,6 @@
 
   <!-- Подключение скриптов базы данных и приложения -->
   <script src="assets/js/data.js?v=3.6"></script>
-  <script src="assets/js/app.js?v=5.1"></script>
+  <script src="assets/js/app.js?v=5.2"></script>
 </body>
 </html>
