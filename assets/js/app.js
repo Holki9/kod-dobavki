@@ -7,7 +7,8 @@ const SVG_ICONS = {
   arrowLeft: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>`,
   shield: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>`,
   venus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M12 13v8"/><path d="M9 18h6"/></svg>`,
-  mars: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="m21 3-6.75 6.75"/><circle cx="10" cy="14" r="5"/></svg>`
+  mars: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="m21 3-6.75 6.75"/><circle cx="10" cy="14" r="5"/></svg>`,
+  stethoscope: `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></svg>`
 };
 
 function getIcon(name) {
@@ -114,7 +115,7 @@ function renderCarouselCards() {
       <div class="card-latin">${item.latin_name}</div>
       <div class="card-tagline">${item.tagline}</div>
       <div class="card-bottom-row">
-        <span style="font-size: 11.5px; color: var(--text-dim); font-weight: 700;">${item.brands ? item.brands.length + ' препарата' : ''}</span>
+        <span style="font-size: 11.5px; color: var(--text-dim); font-weight: 500;">${item.brands ? item.brands.length + ' препарата' : ''}</span>
         <button type="button" class="card-more-btn">
           Подробнее ${getIcon('arrowRight')}
         </button>
@@ -212,8 +213,8 @@ function openModal(id) {
 
     <!-- Название и понятие -->
     <span class="cat-badge" style="margin-bottom: 8px;">${item.category_name}</span>
-    <h2 style="font-size: 22px; font-weight: 800; color: var(--navy); margin-bottom: 2px;">${item.name}</h2>
-    <p style="font-size: 13px; color: var(--text-dim); font-style: italic; margin-bottom: 12px;">${item.latin_name}</p>
+    <h2 style="font-size: 19px; font-weight: 600; color: var(--navy); margin-bottom: 2px;">${item.name}</h2>
+    <p style="font-size: 12.5px; color: var(--text-dim); margin-bottom: 12px;">${item.latin_name}</p>
     <p style="font-size: 13.5px; color: var(--text-main); line-height: 1.55; margin-bottom: 16px;">${item.concept}</p>
 
     <!-- Свойства -->
@@ -265,7 +266,7 @@ function openModal(id) {
               <tr>
                 <td style="width: 38%;">
                   <span class="brand-pill">${b.brand}</span>
-                  <div style="font-weight: 700; color: var(--navy); margin-top: 4px;">${b.product}</div>
+                  <div style="font-weight: 500; color: var(--navy); margin-top: 4px;">${b.product}</div>
                 </td>
                 <td style="color: var(--text-sub);">${b.desc}</td>
               </tr>
@@ -277,8 +278,8 @@ function openModal(id) {
 
     <!-- Предостережения -->
     ${item.contraindications ? `
-      <div style="margin-top: 18px; padding: 14px; background: rgba(225, 29, 72, 0.06); border: 1px solid rgba(225, 29, 72, 0.2); border-radius: var(--radius-md);">
-        <div style="font-size: 11.5px; font-weight: 800; color: var(--accent-rose); margin-bottom: 4px;">Предостережения:</div>
+      <div style="margin-top: 18px; padding: 14px; background: rgba(190, 18, 60, 0.05); border: 1px solid rgba(190, 18, 60, 0.15); border-radius: var(--radius-sm);">
+        <div style="font-size: 11.5px; font-weight: 600; color: var(--accent-rose); margin-bottom: 4px;">Предостережения:</div>
         <div style="font-size: 12.5px; color: var(--text-main); line-height: 1.45;">${item.contraindications}</div>
       </div>
     ` : ''}
@@ -526,147 +527,201 @@ function handleQuizPrev() {
   }
 }
 
-// 6. ЛОГИКА РЕКОМЕНДАЦИЙ
+// 6. ЛОГИКА РЕКОМЕНДАЦИЙ (ПРИОРИТЕТИЗАЦИЯ 2-4 ОСНОВНЫХ БАДОВ И ВРАЧИ)
 function calculateRecommendations() {
-  const recs = [];
+  const candidateMap = {};
   const deficits = [];
-  const schedule = { morning: [], day: [], evening: [] };
   const warnings = [];
 
-  if (surveyAnswers.sun === 'sun_0' || surveyAnswers.sun === 'sun_spf' || surveyAnswers.sun === 'sun_15_30') {
-    deficits.push('Острый дефицит синтеза Витамина D3 из-за низкой инсоляции');
-    recs.push({
-      id: 'vitamin_d',
-      reason: 'При недостатке солнца — для костной системы и иммунитета',
-      timing: 'Утро (с жирным завтраком)',
-      period: 'morning'
-    });
-  }
-
-  if (surveyAnswers.stress === 'stress_high' || surveyAnswers.stress === 'stress_severe') {
-    deficits.push('Повышенный уровень кортизола и истощение запасов магния');
-    recs.push({
-      id: 'magnesium',
-      reason: 'Снижает тревожность, нормализует сон и мышечный тонус',
-      timing: 'Вечер (с ужином)',
-      period: 'evening'
-    });
-    recs.push({
-      id: 'gaba',
-      reason: 'Тормозящий медиатор для снятия ментального перевозбуждения',
-      timing: 'Перед сном за 40 мин',
-      period: 'evening'
-    });
-    if (surveyAnswers.stress === 'stress_severe') {
-      recs.push({
-        id: 'melatonin',
-        reason: 'Быстрое восстановление циркадных ритмов и засыпания',
-        timing: 'Перед сном в темноте',
-        period: 'evening'
-      });
+  function registerCandidate(id, score, reason, timing, period, defText) {
+    if (defText && !deficits.includes(defText)) {
+      deficits.push(defText);
+    }
+    if (!candidateMap[id]) {
+      candidateMap[id] = { id, score: 0, reason, timing, period };
+    }
+    candidateMap[id].score += score;
+    if (score >= 18) {
+      candidateMap[id].reason = reason;
+      candidateMap[id].timing = timing;
+      candidateMap[id].period = period;
     }
   }
 
-  if (surveyAnswers.diet_veg === 'veg_0' || surveyAnswers.diet_veg === 'veg_1_2') {
-    deficits.push('Недостаток натуральных антиоксидантов из свежих овощей');
-    recs.push({
-      id: 'vitamin_c',
-      reason: 'Антиоксидантная защита и стимуляция синтеза коллагена',
-      timing: 'Утро (после завтрака)',
-      period: 'morning'
-    });
-  }
-
-  if (surveyAnswers.skin === 'skin_mild' || surveyAnswers.skin === 'skin_severe') {
-    deficits.push('Снижение плотности дермы, ломкость волос и ногтей');
-    recs.push({
-      id: 'collagen',
-      reason: 'Пептиды для упругости кожи и здоровья связок',
-      timing: 'Утро натощак за 30 мин до еды',
-      period: 'morning'
-    });
-    recs.push({
-      id: 'zinc',
-      reason: 'Нормализация работы сальных желез и чистота кожи',
-      timing: 'День (во время обеда)',
-      period: 'day'
-    });
-  }
-
-  if (surveyAnswers.fish === 'fish_0' || surveyAnswers.fish === 'fish_unsure' || surveyAnswers.fish === 'fish_1_2') {
-    deficits.push('Нехватка полиненасыщенных жирных кислот Омега-3');
-    recs.push({
-      id: 'omega',
-      reason: 'Для защиты сосудов, эластичности кожи и питания мозга',
-      timing: 'Утро или Обед (с едой)',
-      period: 'morning'
-    });
-  }
-
-  if (surveyAnswers.training === 'train_3_4' || surveyAnswers.training === 'train_pro') {
-    deficits.push('Высокий мышечный катаболизм и форсированный расход АТФ');
-    recs.push({
-      id: 'bcaa',
-      reason: 'Аминокислоты для защиты мышц и быстрого восстановления',
-      timing: 'Перед или во время тренировки',
-      period: 'day'
-    });
-    recs.push({
-      id: 'creatine',
-      reason: 'Мгновенный ресинтез АТФ для взрывной мощности',
-      timing: 'После тренировки',
-      period: 'day'
-    });
-  }
-
-  if (surveyAnswers.gut !== 'gut_ok') {
-    deficits.push('Нарушение баланса микробиоты ЖКТ и всасывания нутриентов');
-    recs.push({
-      id: 'chlorophyll',
-      reason: 'Мягкий утренний детокс ЖКТ и поддержка слизистых',
-      timing: 'Утро со стаканом тёплой воды',
-      period: 'morning'
-    });
-  }
-
-  if (surveyAnswers.gender === 'female' && (surveyAnswers.goals.includes('energy') || surveyAnswers.skin !== 'skin_ok')) {
-    recs.push({
-      id: 'iron',
-      reason: 'Восполнение скрытого дефицита железа и энергии',
-      timing: 'Утро (отдельно от кофе, чая и молочных продуктов)',
-      period: 'morning'
-    });
-  }
-
-  if (surveyAnswers.age >= 35 || surveyAnswers.goals.includes('energy')) {
-    recs.push({
-      id: 'coq10',
-      reason: 'Поддержка митохондрий, тонуса миокарда и антиэйдж',
-      timing: 'Утро или Обед (с едой)',
-      period: 'morning'
-    });
-  }
-
+  const goals = surveyAnswers.goals || [];
+  const gut = surveyAnswers.gut;
+  const stress = surveyAnswers.stress;
+  const sun = surveyAnswers.sun;
+  const fish = surveyAnswers.fish;
+  const veg = surveyAnswers.diet_veg;
+  const skin = surveyAnswers.skin;
+  const training = surveyAnswers.training;
+  const gender = surveyAnswers.gender;
+  const age = surveyAnswers.age || 28;
   const cautions = surveyAnswers.cautions || [];
+
+  // 1. Проблемы с ЖКТ
+  if (gut === 'gut_both') {
+    registerCandidate('chlorophyll', 42, 'Мягкий утренний детокс ЖКТ и ускоренная регенерация слизистых', 'Утро (со стаканом тёплой воды натощак)', 'morning', 'Нарушение барьера ЖКТ и микробиоты после антибиотиков');
+  } else if (gut === 'gut_issues') {
+    registerCandidate('chlorophyll', 38, 'Снижение воспаления слизистой ЖКТ и поддержка пристеночного пищеварения', 'Утро (со стаканом тёплой воды)', 'morning', 'Нарушение пищеварения и абсорбции нутриентов в ЖКТ');
+  } else if (gut === 'gut_antibiotics') {
+    registerCandidate('chlorophyll', 28, 'Поддержка микрофлоры и заживление слизистых после антибиотиков', 'Утро (натощак)', 'morning', 'Снижение разнообразия полезной микробиоты');
+  }
+
+  // 2. Стресс, нервное истощение, нарушения сна
+  if (stress === 'stress_severe') {
+    registerCandidate('magnesium', 44, 'Критически необходим для снятия мышечных спазмов, снижения кортизола и нервной защиты', 'Вечер (во время или после ужина)', 'evening', 'Острое истощение запасов магния и хронический спазм нервной системы');
+    registerCandidate('melatonin', 32, 'Срочная синхронизация циркадных ритмов и засыпания', 'Перед сном в темноте (за 30 мин)', 'evening');
+    registerCandidate('gaba', 28, 'Тормозящий нейромедиатор для отключения ментального перевозбуждения', 'Перед сном за 40 мин натощак', 'evening');
+  } else if (stress === 'stress_high') {
+    registerCandidate('magnesium', 35, 'Снижает тревожность, нормализует тонус сосудов и улучшает глубину сна', 'Вечер (с ужином)', 'evening', 'Повышенный уровень кортизола и стрессорная нагрузка на миокард');
+    registerCandidate('gaba', 24, 'Естественная релаксация и снижение ментального шума перед сном', 'Перед сном за 40 мин', 'evening');
+  } else if (stress === 'stress_med') {
+    registerCandidate('magnesium', 20, 'Базовая поддержка нервной системы при периодических нагрузках', 'Вечер (с ужином)', 'evening');
+  }
+
+  if (goals.includes('stress')) {
+    registerCandidate('magnesium', 26, 'Главный минерал антистресса для баланса тормозных механизмов ЦНС', 'Вечер (с ужином)', 'evening');
+    registerCandidate('gaba', 20, 'Снижение тревожности и ментального напряжения', 'Перед сном за 40 мин', 'evening');
+  }
+
+  if (goals.includes('sleep')) {
+    registerCandidate('magnesium', 24, 'Расслабление скелетных мышц и углубление медленноволнового сна', 'Вечер (с ужином)', 'evening');
+    registerCandidate('melatonin', 32, 'Синхронизация цикла сна-бодрствования и лёгкое засыпание', 'Перед сном в темноте', 'evening', 'Нарушение структуры фаз глубокого сна');
+  }
+
+  // 3. Усталость, упадок сил, энергия
+  if (goals.includes('energy')) {
+    if (gender === 'female') {
+      registerCandidate('iron', 38, 'Восполнение скрытого дефицита железа (ферритина) и клеточного дыхания', 'Утро (отдельно от кофе, чая и молочных продуктов)', 'morning', 'Высокий риск латентного железодефицита при упадке сил');
+    }
+    registerCandidate('coq10', 34, 'Активация митохондрий, ресинтез АТФ и поддержка сердечной мышцы', 'Утро или Обед (с едой)', 'morning', 'Снижение клеточного энергообмена и мышечной выносливости');
+    registerCandidate('vitamin_d', 24, 'Гормоноподобный регулятор жизненного тонуса и иммунитета', 'Утро (с жирным завтраком)', 'morning');
+  }
+
+  // 4. Инсоляция (Витамин D3)
+  if (sun === 'sun_0' || sun === 'sun_spf') {
+    registerCandidate('vitamin_d', 34, 'Фундамент иммунитета, костной ткани и настроения при дефиците солнца', 'Утро (с жирным завтраком)', 'morning', 'Острый дефицит эндогенного синтеза Витамина D3');
+  } else if (sun === 'sun_15_30') {
+    registerCandidate('vitamin_d', 20, 'Базовое поддержание оптимального уровня 25(OH)D в крови', 'Утро (с жирным завтраком)', 'morning');
+  }
+
+  // 5. Омега-3 и рацион рыбы
+  if (fish === 'fish_0') {
+    registerCandidate('omega', 32, 'Защита эндотелия сосудов, липидный профиль и питание клеток мозга', 'Утро или Обед (с едой)', 'morning', 'Критическая нехватка омега-3 жирных кислот (ЭПК и ДГК)');
+  } else if (fish === 'fish_unsure' || fish === 'fish_1_2') {
+    registerCandidate('omega', 20, 'Поддержание баланса жирных кислот и эластичности клеточных мембран', 'Утро или Обед (с едой)', 'morning');
+  }
+
+  // 6. Кожа, волосы, ногти
+  if (skin === 'skin_severe') {
+    registerCandidate('collagen', 38, 'Пептиды I и III типов для восстановления каркаса дермы и тургора кожи', 'Утро натощак за 30 мин до еды', 'morning', 'Снижение синтеза коллагена, истончение дермы и ломкость волос');
+    registerCandidate('zinc', 32, 'Регуляция секреции себума, заживление воспалений и здоровье фолликулов', 'День (во время обеда, не натощак)', 'day');
+  } else if (skin === 'skin_mild') {
+    registerCandidate('collagen', 22, 'Профилактика сухости кожи и укрепление ногтевых пластин', 'Утро натощак за 30 мин до еды', 'morning');
+    registerCandidate('zinc', 18, 'Антиоксидантная защита кожи и регенерация эпидермиса', 'День (во время обеда)', 'day');
+  }
+
+  if (goals.includes('skin_hair')) {
+    registerCandidate('collagen', 28, 'Упругость дермы, гидратация и синтез собственного коллагена', 'Утро натощак за 30 мин до еды', 'morning');
+    registerCandidate('zinc', 24, 'Синтез кератина и защита клеток кожи от свободных радикалов', 'День (во время обеда)', 'day');
+    registerCandidate('omega', 16, 'Липидный защитный барьер кожи от пересыхания', 'Утро с едой', 'morning');
+  }
+
+  // 7. Иммунитет и овощи
+  if (goals.includes('immunity')) {
+    registerCandidate('vitamin_d', 30, 'Активация Т-лимфоцитов и макрофагов для защиты от инфекций', 'Утро с завтраком', 'morning');
+    registerCandidate('vitamin_c', 26, 'Мощный антиоксидант и барьерная защита слизистых', 'Утро (после завтрака)', 'morning');
+    registerCandidate('zinc', 22, 'Блокирование репликации вирусных частиц и синтез интерферона', 'День (во время обеда)', 'day');
+  }
+
+  if (veg === 'veg_0') {
+    registerCandidate('vitamin_c', 22, 'Восполнение критического недостатка водорастворимых антиоксидантов', 'Утро (после завтрака)', 'morning', 'Дефицит аскорбиновой кислоты и биофлавоноидов');
+  }
+
+  // 8. Спорт и тренировки
+  if (training === 'train_pro') {
+    registerCandidate('creatine', 38, 'Быстрый ресинтез АТФ для взрывной мощности и гипертрофии мышц', 'После тренировки (с углеводами/водой)', 'day', 'Повышенный расход мышечного гликогена и креатинфосфата');
+    registerCandidate('protein', 30, 'Строительный белок для предотвращения глубокого катаболизма', 'Через 30–60 минут после нагрузки', 'day');
+    registerCandidate('bcaa', 26, 'Защита мышечных волокон от распада в процессе пиковой нагрузки', 'Перед или во время тренировки', 'day');
+  } else if (training === 'train_3_4') {
+    registerCandidate('creatine', 28, 'Увеличение силовых показателей и ускорение восстановления между подходами', 'После тренировки', 'day');
+    registerCandidate('protein', 24, 'Качественный строительный аминокислотный профиль для мышц', 'После тренировки', 'day');
+  }
+
+  if (goals.includes('sport')) {
+    registerCandidate('creatine', 26, 'Прирост пиковой мощности и выносливости скелетных мышц', 'После тренировки', 'day');
+    registerCandidate('protein', 22, 'Оптимизация суточного потребления белка для роста мышц', 'После тренировки', 'day');
+  }
+
+  // 9. Возрастной фактор (35+)
+  if (age >= 35 && !candidateMap['coq10']) {
+    registerCandidate('coq10', 18, 'Поддержка митохондрий, тонуса миокарда и антиоксидантная защита', 'Утро или Обед (с едой)', 'morning');
+  }
+
+  // 10. Профилактика дефицитов
+  if (goals.includes('prevention')) {
+    registerCandidate('vitamin_d', 20, 'Профилактика наиболее распространенного скрытого авитаминоза', 'Утро (с жирным завтраком)', 'morning');
+    registerCandidate('omega', 18, 'Базовая защита сосудов, сердца и липидного обмена', 'Утро или Обед (с едой)', 'morning');
+    registerCandidate('magnesium', 16, 'Профилактика нервного истощения и мышечных зажимов', 'Вечер (с ужином)', 'evening');
+  }
+
+  // Предостережения и фильтрация
   if (cautions.includes('warn_pregnancy')) {
-    warnings.push('Беременность / Планирование: избегайте высоких доз готового Витамина А. Согласуйте добавки с врачом.');
+    warnings.push('Беременность / Планирование: согласуйте все дозировки с ведущим акушером-гинекологом.');
+    delete candidateMap['vitamin_a'];
+    delete candidateMap['citrulline'];
   }
   if (cautions.includes('warn_anticoagulants')) {
-    warnings.push('Прием антикоагулянтов: Омега-3 и Коэнзим Q10 в высоких дозах влияют на свертываемость. Принимайте под контролем врача.');
+    warnings.push('Прием антикоагулянтов: Омега-3 и Коэнзим Q10 в высоких дозах влияют на свертываемость крови — требуется контроль врача.');
+    if (candidateMap['omega']) candidateMap['omega'].score -= 15;
+    if (candidateMap['coq10']) candidateMap['coq10'].score -= 10;
   }
   if (cautions.includes('warn_allergy')) {
-    warnings.push('Аллергия на рыбий жир: используйте растительную Омегу-3 (из водорослей) либо исключите добавку.');
+    warnings.push('Аллергия на морепродукты/рыбу: исключена стандартная Омега-3. Рекомендуется растительная форма из микроводорослей.');
+    delete candidateMap['omega'];
   }
 
-  const uniqueRecs = [];
-  const seen = new Set();
-  recs.forEach(r => {
-    if (!seen.has(r.id)) {
-      seen.add(r.id);
-      uniqueRecs.push(r);
-    }
-  });
+  // Ранжирование кандидатов и строгий выбор 2-4 основных БАДов
+  const ranked = Object.values(candidateMap)
+    .filter(c => c.score > 0)
+    .sort((a, b) => b.score - a.score);
 
+  let targetCount = 3;
+  if (ranked.length >= 4 && ranked[3].score >= 20) {
+    targetCount = 4;
+  } else if (ranked.length < 3) {
+    targetCount = Math.max(2, ranked.length);
+  }
+
+  let selectedCandidates = ranked.slice(0, targetCount);
+
+  if (selectedCandidates.length < 2) {
+    const fallbacks = [
+      { id: 'vitamin_d', reason: 'Базовый регулятор иммунитета и минерального обмена', timing: 'Утро (с жирным завтраком)', period: 'morning', score: 10 },
+      { id: 'omega', reason: 'Базовая защита сосудов и клеток мозга', timing: 'Утро или Обед (с едой)', period: 'morning', score: 9 }
+    ];
+    fallbacks.forEach(fb => {
+      if (!selectedCandidates.some(c => c.id === fb.id) && selectedCandidates.length < 2) {
+        selectedCandidates.push(fb);
+      }
+    });
+  }
+
+  if (selectedCandidates.length > 4) {
+    selectedCandidates = selectedCandidates.slice(0, 4);
+  }
+
+  const uniqueRecs = selectedCandidates.map((c, i) => ({
+    id: c.id,
+    priority: i + 1,
+    reason: c.reason,
+    timing: c.timing,
+    period: c.period
+  }));
+
+  const schedule = { morning: [], day: [], evening: [] };
   uniqueRecs.forEach(r => {
     const item = SUPPLEMENTS_DATA.find(s => s.id === r.id);
     const title = item ? item.name : r.id;
@@ -675,45 +730,143 @@ function calculateRecommendations() {
     else if (r.period === 'evening') schedule.evening.push(`${title} — ${r.timing}`);
   });
 
-  return { uniqueRecs, deficits, schedule, warnings };
+  const topDeficits = deficits.slice(0, 3);
+  const doctors = calculateDoctorRecommendations();
+
+  return { uniqueRecs, deficits: topDeficits, schedule, warnings, doctors };
+}
+
+// РАСЧЕТ РЕКОМЕНДАЦИЙ ПО ВРАЧАМ (СПЕЦИАЛИСТАМ)
+function calculateDoctorRecommendations() {
+  const doctors = [];
+  const gut = surveyAnswers.gut;
+  const stress = surveyAnswers.stress;
+  const goals = surveyAnswers.goals || [];
+  const skin = surveyAnswers.skin;
+  const gender = surveyAnswers.gender;
+  const training = surveyAnswers.training;
+
+  // 1. Проблемы с ЖКТ -> Гастроэнтеролог
+  if (gut === 'gut_issues' || gut === 'gut_both' || gut === 'gut_antibiotics') {
+    doctors.push({
+      specialist: 'Гастроэнтеролог',
+      role: 'Органы пищеварения и микробиом',
+      trigger: 'Вы указали проблемы с ЖКТ или недавний курс антибиотиков',
+      why: 'Без здоровой слизистой оболочки и сбалансированной микрофлоры кишечника витамины и минералы усваиваются менее чем на 20–30%. Врач поможет снять воспаление и восстановить барьер ЖКТ.',
+      tests: ['УЗИ органов брюшной полости', 'Копрограмма', 'Анализ кала на дисбиоз кишечника / СИБР']
+    });
+  }
+
+  // 2. Усталость / упадок сил / стресс / проблемы со сном -> Невролог
+  const hasFatigue = goals.includes('energy');
+  const hasStress = stress === 'stress_high' || stress === 'stress_severe' || goals.includes('stress');
+  const hasSleepIssues = goals.includes('sleep');
+
+  if (hasFatigue || hasStress || hasSleepIssues) {
+    const reasons = [];
+    if (hasFatigue) reasons.push('хроническую усталость');
+    if (hasStress) reasons.push('высокий уровень стресса');
+    if (hasSleepIssues) reasons.push('нарушения качества сна');
+
+    doctors.push({
+      specialist: 'Невролог (при необходимости Сомнолог)',
+      role: 'Нервная система и регуляция сна',
+      trigger: `Вы отметили ${reasons.join(', ')}`,
+      why: 'Постоянная утомляемость и расстройства сна часто вызваны истощением нейромедиаторов, вегетативной дисфункцией или скрытыми нарушениями структуры фаз сна.',
+      tests: ['Консультация по астеническому синдрому', 'Суточный кортизол (слюна/сыворотка)', 'Уровень магния в эритроцитах']
+    });
+  }
+
+  // 3. Выраженные проблемы с кожей/волосами -> Дерматолог / Трихолог
+  if (skin === 'skin_severe' || (skin === 'skin_mild' && goals.includes('skin_hair'))) {
+    doctors.push({
+      specialist: 'Дерматолог / Трихолог',
+      role: 'Здоровье кожи, фолликулов и ногтей',
+      trigger: 'Вы отметили проблемы с кожей, ломкость или выпадение волос',
+      why: 'Воспалительные процессы кожи и диффузное выпадение волос требуют исключения дерматозов, себореи и дефицита ключевых микроэлементов.',
+      tests: ['Трихоскопия волосистой части головы', 'Спектральный анализ на цинк, медь, селен', 'Общий белок и альбумин']
+    });
+  }
+
+  // 4. Скрытая анемия / слабость у женщин -> Эндокринолог / Терапевт
+  if (gender === 'female' && hasFatigue && !doctors.some(d => d.specialist.includes('Эндокринолог'))) {
+    doctors.push({
+      specialist: 'Эндокринолог / Терапевт',
+      role: 'Щитовидная железа и ферритин',
+      trigger: 'Упадок сил и истощение энергии у женщин',
+      why: 'В большинстве случаев утомляемость у женщин связана с латентным железодефицитом (низкий ферритин) или субклиническим гипотиреозом.',
+      tests: ['Ферритин и сывороточное железо', 'ОАК с лейкоцитарной формулой', 'ТТГ и свободный Т4']
+    });
+  }
+
+  // 5. Профессиональный спорт -> Спортивный врач
+  if (training === 'train_pro') {
+    doctors.push({
+      specialist: 'Спортивный врач / Кардиолог',
+      role: 'Адаптация сердца и связочного аппарата',
+      trigger: 'Ежедневные высокоинтенсивные тренировки',
+      why: 'Пиковые физические нагрузки требуют периодического инструментального контроля миокарда и суставов.',
+      tests: ['ЭКГ под нагрузкой (тредмил-тест)', 'ЭхоКГ (УЗИ сердца)', 'Креатинкиназа (КФК)']
+    });
+  }
+
+  // 6. Если жалоб нет (профилактика) -> Терапевт
+  if (doctors.length === 0) {
+    doctors.push({
+      specialist: 'Врач-терапевт (Общая практика)',
+      role: 'Профилактический лабораторный чекап',
+      trigger: 'Профилактический скрининг организма',
+      why: 'Перед началом любого курса добавок золотым медицинским стандартом является сдача лабораторных анализов.',
+      tests: ['Клинический анализ крови', 'Биохимический профиль (АЛТ, АСТ, билирубин, креатинин)', 'Витамин 25-OH D']
+    });
+  }
+
+  return doctors.slice(0, 3);
 }
 
 function renderQuizResults() {
   const container = document.getElementById('quizResultsContainer');
-  const { uniqueRecs, deficits, schedule, warnings } = calculateRecommendations();
+  const { uniqueRecs, deficits, schedule, warnings, doctors } = calculateRecommendations();
 
   const genderStr = surveyAnswers.gender === 'female' ? 'Женщина' : 'Мужчина';
 
   container.innerHTML = `
-    <div class="bento-card" style="padding: 28px;">
-      <div style="text-align: center; margin-bottom: 24px;">
+    <div class="bento-card" style="padding: 24px;">
+      <div style="text-align: center; margin-bottom: 20px;">
         <span class="cat-badge">Скрининг завершён</span>
-        <h2 style="font-size: 22px; font-weight: 800; color: var(--navy); margin-top: 8px;">Ваш персональный план БАДов</h2>
-        <p style="font-size: 13px; color: var(--text-sub); margin-top: 4px;">${genderStr}, ${surveyAnswers.age} лет • На основе питания, сна и физической активности</p>
+        <h2 style="font-size: 19px; font-weight: 600; color: var(--navy); margin-top: 8px;">Ваш персональный план БАДов</h2>
+        <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">${genderStr}, ${surveyAnswers.age} лет • На основе питания, сна и физической активности</p>
       </div>
 
       ${deficits.length ? `
-        <div style="padding: 14px; background: rgba(217, 119, 6, 0.08); border: 1px solid rgba(217, 119, 6, 0.25); border-radius: var(--radius-md); margin-bottom: 20px;">
-          <div style="font-size: 12px; font-weight: 800; color: var(--accent-amber); margin-bottom: 6px;">Выявленные зоны внимания:</div>
+        <div style="padding: 12px 14px; background: rgba(180, 83, 9, 0.06); border: 1px solid rgba(180, 83, 9, 0.2); border-radius: var(--radius-sm); margin-bottom: 18px;">
+          <div style="font-size: 11.5px; font-weight: 600; color: var(--accent-amber); margin-bottom: 5px;">Выявленные зоны внимания:</div>
           <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px;">
-            ${deficits.map(d => `<li style="font-size: 12.5px; color: var(--text-main);">• ${d}</li>`).join('')}
+            ${deficits.map(d => `<li style="font-size: 12px; color: var(--text-main);">• ${d}</li>`).join('')}
           </ul>
         </div>
       ` : ''}
 
-      <div style="font-size: 14px; font-weight: 800; color: var(--navy); margin-bottom: 12px;">Рекомендованные препараты (${uniqueRecs.length}):</div>
-      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 24px;">
-        ${uniqueRecs.map(r => {
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
+        <div style="font-size: 13.5px; font-weight: 600; color: var(--navy);">Основные рекомендованные БАДы (${uniqueRecs.length} шт.):</div>
+        <span style="font-size: 11px; color: var(--primary); font-weight: 600; background: rgba(45, 106, 79, 0.08); padding: 2px 8px; border-radius: 4px;">Ключевой приём</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px;">
+        ${uniqueRecs.map((r, idx) => {
           const item = SUPPLEMENTS_DATA.find(s => s.id === r.id);
           if (!item) return '';
           return `
             <div class="quest-choice-card" onclick="openModal('${item.id}')">
               <div class="quest-choice-icon">
-                <img src="${item.image}" alt="${item.name}" style="width: 26px; height: 26px; object-fit: contain;">
+                <img src="${item.image}" alt="${item.name}" style="width: 24px; height: 24px; object-fit: contain;">
               </div>
               <div class="quest-choice-body" style="min-width: 0;">
                 <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px;">
-                  <div class="quest-choice-label" style="white-space: normal; word-break: normal;">${item.name}</div>
+                  <div style="display: flex; align-items: center; gap: 6px; min-width: 0;">
+                    <span class="supp-priority-pill">БАД №${idx + 1}</span>
+                    <div class="quest-choice-label" style="white-space: normal; word-break: normal;">${item.name}</div>
+                  </div>
                   <div class="timing-badge">${r.timing.split('(')[0].trim()}</div>
                 </div>
                 <div class="quest-choice-desc" style="white-space: normal; word-break: normal; line-height: 1.4;">${r.reason}</div>
@@ -723,9 +876,39 @@ function renderQuizResults() {
         }).join('')}
       </div>
 
+      <!-- БЛОК РЕКОМЕНДАЦИЙ ПОСЕЩЕНИЯ ВРАЧЕЙ -->
+      ${doctors && doctors.length ? `
+        <div class="doctor-rec-box">
+          <div class="doctor-rec-head">
+            <span class="doctor-icon-badge">${getIcon('stethoscope')}</span>
+            <div>
+              <div class="doctor-rec-title">Рекомендованная консультация специалистов</div>
+              <div class="doctor-rec-subtitle">На основе выбранных симптомов и текущего самочувствия</div>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            ${doctors.map(doc => `
+              <div class="doctor-item-card">
+                <div class="doctor-card-top">
+                  <span class="doctor-name">${doc.specialist}</span>
+                  <span class="doctor-badge-role">${doc.role}</span>
+                </div>
+                <div class="doctor-why">
+                  <strong>Повод:</strong> ${doc.trigger}. ${doc.why}
+                </div>
+                <div class="doctor-tests">
+                  <strong>Рекомендуемые анализы / обследования:</strong> ${doc.tests.join(', ')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
       ${warnings.length ? `
-        <div style="padding: 14px; background: rgba(225, 29, 72, 0.06); border: 1px solid rgba(225, 29, 72, 0.2); border-radius: var(--radius-md); margin-bottom: 20px;">
-          <div style="font-size: 12px; font-weight: 800; color: var(--accent-rose); margin-bottom: 4px;">Внимание: медицинские ограничения:</div>
+        <div style="padding: 12px 14px; background: rgba(190, 18, 60, 0.05); border: 1px solid rgba(190, 18, 60, 0.18); border-radius: var(--radius-sm); margin-bottom: 18px;">
+          <div style="font-size: 11.5px; font-weight: 600; color: var(--accent-rose); margin-bottom: 4px;">Медицинские ограничения:</div>
           <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px;">
             ${warnings.map(w => `<li style="font-size: 12px; color: var(--accent-rose);">• ${w}</li>`).join('')}
           </ul>
@@ -749,19 +932,27 @@ function renderQuizResults() {
 
 function copyPlanText() {
   tactileTap();
-  const { uniqueRecs, schedule } = calculateRecommendations();
-  let text = `Персональный план БАДов (Код Добавки)\n`;
+  const { uniqueRecs, schedule, doctors } = calculateRecommendations();
+  let text = `Персональный план БАДов («Код Добавки»)\n`;
   text += `Возраст: ${surveyAnswers.age} лет, Пол: ${surveyAnswers.gender === 'female' ? 'Женский' : 'Мужской'}\n\n`;
-  text += `Рекомендованные БАДы:\n`;
-  uniqueRecs.forEach(r => {
+  text += `Рекомендованные основные БАДы (${uniqueRecs.length} шт.):\n`;
+  uniqueRecs.forEach((r, idx) => {
     const item = SUPPLEMENTS_DATA.find(s => s.id === r.id);
-    text += `• ${item ? item.name : r.id}: ${r.timing}\n`;
+    text += `${idx + 1}. ${item ? item.name : r.id} — ${r.timing}\n   Назначение: ${r.reason}\n`;
   });
   text += `\nГрафик приёма:\n`;
-  if (schedule.morning.length) text += `Утро: ${schedule.morning.join(', ')}\n`;
-  if (schedule.day.length) text += `День: ${schedule.day.join(', ')}\n`;
-  if (schedule.evening.length) text += `Вечер: ${schedule.evening.join(', ')}\n`;
-  text += `\n*Не является лекарственным средством. Перед применением рекомендуется сдать анализы.`;
+  if (schedule.morning.length) text += `• Утро: ${schedule.morning.join(', ')}\n`;
+  if (schedule.day.length) text += `• День: ${schedule.day.join(', ')}\n`;
+  if (schedule.evening.length) text += `• Вечер: ${schedule.evening.join(', ')}\n`;
+
+  if (doctors && doctors.length) {
+    text += `\nРекомендованные консультации врачей:\n`;
+    doctors.forEach(d => {
+      text += `• ${d.specialist} (${d.role})\n  Повод: ${d.trigger}\n  Анализы: ${d.tests.join(', ')}\n`;
+    });
+  }
+
+  text += `\n*Не является лекарственным средством. Перед началом приёма обязательно проконсультируйтесь с врачом и сдайте анализы.`;
 
   navigator.clipboard.writeText(text).then(() => {
     showToast('План скопирован в буфер обмена');

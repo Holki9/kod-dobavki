@@ -15,4 +15,4 @@
 ## Онлайн-доступ
 
 Проект опубликован на GitHub Pages:
-**[https://holki9.github.io/badi-guide/](https://holki9.github.io/badi-guide/)**
+**[https://holki9.github.io/kod-dobavki/](https://holki9.github.io/kod-dobavki/)**
