@@ -181,7 +181,7 @@ function renderCarouselCards() {
 
   if (filtered.length === 0) {
     track.innerHTML = `
-      <div style="flex: 1; text-align: center; padding: 48px 16px; background: #ffffff; border: 1px solid var(--card-border); border-radius: var(--radius-lg);">
+      <div class="empty-search-card" style="flex: 1; text-align: center; padding: 48px 16px; border-radius: var(--radius-lg);">
         <p style="color: var(--text-sub); font-size: 14px;">Ничего не найдено по вашему запросу</p>
       </div>
     `;
@@ -300,7 +300,7 @@ function openModal(id) {
 
     <!-- Название и понятие -->
     <span class="cat-badge" style="margin-bottom: 8px;">${item.category_name}</span>
-    <h2 style="font-size: 19px; font-weight: 600; color: var(--navy); margin-bottom: 2px;">${item.name}</h2>
+    <h2 style="font-size: 19px; font-weight: 600; color: var(--text-title); margin-bottom: 2px;">${item.name}</h2>
     <p style="font-size: 12.5px; color: var(--text-dim); margin-bottom: 12px;">${item.latin_name}</p>
     <p style="font-size: 13.5px; color: var(--text-main); line-height: 1.55; margin-bottom: 16px;">${item.concept}</p>
 
@@ -353,7 +353,7 @@ function openModal(id) {
               <tr>
                 <td style="width: 38%;">
                   <span class="brand-pill">${b.brand}</span>
-                  <div style="font-weight: 500; color: var(--navy); margin-top: 4px;">${b.product}</div>
+                  <div style="font-weight: 500; color: var(--text-title); margin-top: 4px;">${b.product}</div>
                 </td>
                 <td style="color: var(--text-sub);">${b.desc}</td>
               </tr>
@@ -365,15 +365,15 @@ function openModal(id) {
 
     <!-- Предостережения -->
     ${item.contraindications ? `
-      <div style="margin-top: 18px; padding: 14px; background: rgba(190, 18, 60, 0.05); border: 1px solid rgba(190, 18, 60, 0.15); border-radius: var(--radius-sm);">
-        <div style="font-size: 11.5px; font-weight: 600; color: var(--accent-rose); margin-bottom: 4px;">Предостережения:</div>
-        <div style="font-size: 12.5px; color: var(--text-main); line-height: 1.45;">${item.contraindications}</div>
+      <div class="danger-alert-box">
+        <div class="danger-alert-title">Предостережения:</div>
+        <div class="danger-alert-item">${item.contraindications}</div>
       </div>
     ` : ''}
 
     <!-- Дополнительная кнопка закрытия снизу -->
     <div style="margin-top: 24px; text-align: center;">
-      <button type="button" class="btn-quest-prev" onclick="forceCloseModal()" style="padding: 11px 32px; background: #edf5ef;">
+      <button type="button" class="btn-quest-prev" onclick="forceCloseModal()" style="padding: 11px 32px; font-weight: 500;">
         Закрыть карточку
       </button>
     </div>
@@ -921,22 +921,22 @@ function renderQuizResults() {
     <div class="bento-card" style="padding: 24px;">
       <div style="text-align: center; margin-bottom: 20px;">
         <span class="cat-badge">Скрининг завершён</span>
-        <h2 style="font-size: 19px; font-weight: 600; color: var(--navy); margin-top: 8px;">Ваш персональный план БАДов</h2>
+        <h2 style="font-size: 19px; font-weight: 600; color: var(--text-title); margin-top: 8px;">Ваш персональный план БАДов</h2>
         <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">${genderStr}, ${surveyAnswers.age} лет • На основе питания, сна и физической активности</p>
       </div>
 
       ${deficits.length ? `
-        <div style="padding: 12px 14px; background: rgba(180, 83, 9, 0.06); border: 1px solid rgba(180, 83, 9, 0.2); border-radius: var(--radius-sm); margin-bottom: 18px;">
-          <div style="font-size: 11.5px; font-weight: 600; color: var(--accent-amber); margin-bottom: 5px;">Выявленные зоны внимания:</div>
+        <div class="warning-alert-box">
+          <div class="warning-alert-title">Выявленные зоны внимания:</div>
           <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px;">
-            ${deficits.map(d => `<li style="font-size: 12px; color: var(--text-main);">• ${d}</li>`).join('')}
+            ${deficits.map(d => `<li class="warning-alert-item">• ${d}</li>`).join('')}
           </ul>
         </div>
       ` : ''}
 
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px;">
-        <div style="font-size: 13.5px; font-weight: 600; color: var(--navy);">Основные рекомендованные БАДы (${uniqueRecs.length} шт.):</div>
-        <span style="font-size: 11px; color: var(--primary); font-weight: 600; background: rgba(45, 106, 79, 0.08); padding: 2px 8px; border-radius: 4px;">Ключевой приём</span>
+        <div style="font-size: 13.5px; font-weight: 600; color: var(--text-title);">Основные рекомендованные БАДы (${uniqueRecs.length} шт.):</div>
+        <span class="supp-priority-pill" style="font-size: 11px;">Ключевой приём</span>
       </div>
 
       <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px;">
@@ -994,10 +994,10 @@ function renderQuizResults() {
       ` : ''}
 
       ${warnings.length ? `
-        <div style="padding: 12px 14px; background: rgba(190, 18, 60, 0.05); border: 1px solid rgba(190, 18, 60, 0.18); border-radius: var(--radius-sm); margin-bottom: 18px;">
-          <div style="font-size: 11.5px; font-weight: 600; color: var(--accent-rose); margin-bottom: 4px;">Медицинские ограничения:</div>
+        <div class="danger-alert-box">
+          <div class="danger-alert-title">Медицинские ограничения:</div>
           <ul style="list-style: none; display: flex; flex-direction: column; gap: 4px;">
-            ${warnings.map(w => `<li style="font-size: 12px; color: var(--accent-rose);">• ${w}</li>`).join('')}
+            ${warnings.map(w => `<li class="danger-alert-item">• ${w}</li>`).join('')}
           </ul>
         </div>
       ` : ''}
