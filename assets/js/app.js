@@ -140,6 +140,12 @@ function switchTab(idx, syncSpotlight = true) {
     setTimeout(initCarouselObserver, 80);
   }
 
+  if (idx === 4) {
+    if (typeof renderMendeleevTable === 'function') {
+      setTimeout(renderMendeleevTable, 60);
+    }
+  }
+
   if (syncSpotlight && typeof setSpotlightTab === 'function') {
     setSpotlightTab(idx, false);
   }
@@ -1483,6 +1489,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
       forceCloseModal();
+      if (typeof closeElementModal === 'function') closeElementModal();
       skipSplash();
     }
   });

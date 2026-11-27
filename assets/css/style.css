@@ -76,7 +76,7 @@
   --transition: all 0.15s ease;
 
   /* Spotlight Navigation (Светлая тема) */
-  --bar-width: min(390px, 94vw);
+  --bar-width: min(440px, 96vw);
   --bar-height: 64px;
   --accent: #2D6A4F;
   --accent-rgb: 45, 106, 79;
@@ -157,7 +157,7 @@
   --ecg-grid-major: rgba(94, 252, 232, 0.16);
 
   /* Spotlight Navigation (Тёмная тема) */
-  --bar-width: min(390px, 94vw);
+  --bar-width: min(440px, 96vw);
   --bar-height: 64px;
   --accent: #5efce8;
   --accent-rgb: 94, 252, 232;
@@ -237,7 +237,7 @@
     --ecg-grid-minor: rgba(94, 252, 232, 0.07);
     --ecg-grid-major: rgba(94, 252, 232, 0.16);
 
-    --bar-width: min(390px, 94vw);
+    --bar-width: min(440px, 96vw);
     --bar-height: 64px;
     --accent: #5efce8;
     --accent-rgb: 94, 252, 232;
@@ -402,7 +402,7 @@ html, body {
   border: 1px solid var(--glass-border);
   box-shadow: var(--bar-shadow);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   align-items: center;
   overflow: hidden;
   touch-action: none;
@@ -2382,4 +2382,400 @@ html, body {
   background: rgba(94, 252, 232, 0.12) !important;
   border-color: rgba(94, 252, 232, 0.3) !important;
   color: #5efce8 !important;
+}
+
+/* ----------------------------------------------------------------------
+ * 11. ХИМИЧЕСКАЯ ЛАБОРАТОРИЯ (CHEMLAB ENGINE & MENDELEEV SYSTEM)
+ * ---------------------------------------------------------------------- */
+.chem-subtabs-bar {
+  display: flex;
+  gap: 8px;
+  background: var(--card-sub-bg);
+  padding: 6px;
+  border-radius: 14px;
+  margin-bottom: 22px;
+  border: 1px solid var(--card-border);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.chem-subtab-btn {
+  flex: 1;
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-sub);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  white-space: nowrap;
+}
+
+.chem-subtab-btn:hover {
+  color: var(--text-title);
+  background: rgba(94, 252, 232, 0.08);
+}
+
+.chem-subtab-btn.active {
+  background: var(--card-bg);
+  color: var(--primary);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  border: 1px solid var(--card-border);
+}
+
+.chem-tab-content {
+  display: none;
+  animation: fadeIn 0.22s ease-out;
+}
+
+.chem-tab-content.active {
+  display: block;
+}
+
+/* Карточки и поля ввода лаборатории */
+.chem-formula-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  padding: 22px;
+  box-shadow: var(--card-shadow);
+  margin-bottom: 20px;
+}
+
+.chem-input-field {
+  width: 100%;
+  padding: 11px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-sub-bg);
+  color: var(--text-title);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.chem-input-field:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-glow);
+}
+
+.chem-select-field {
+  width: 100%;
+  padding: 11px 15px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-sub-bg);
+  color: var(--text-title);
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.15s ease;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.chem-select-field:focus {
+  border-color: var(--primary);
+}
+
+.chem-presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.chem-preset-chip {
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--card-sub-bg);
+  border: 1px solid var(--card-border);
+  color: var(--text-main);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.chem-preset-chip:hover {
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.chem-table-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--card-border);
+  font-size: 13.5px;
+}
+
+.chem-table-row:last-child {
+  border-bottom: none;
+}
+
+.chem-badge-elem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #fff;
+  margin-right: 10px;
+}
+
+.chem-percent-bar-wrap {
+  width: 100%;
+  height: 6px;
+  background: var(--card-sub-bg);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 5px;
+}
+
+.chem-percent-bar {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.3s ease;
+}
+
+/* Фармацевтический сплит-бар */
+.pharma-split-container {
+  margin: 20px 0;
+  padding: 18px;
+  background: var(--card-sub-bg);
+  border-radius: 14px;
+  border: 1px solid var(--card-border);
+}
+
+.pharma-split-bar {
+  display: flex;
+  height: 18px;
+  border-radius: 9px;
+  overflow: hidden;
+  margin: 12px 0 8px;
+  background: rgba(0, 0, 0, 0.12);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+}
+
+.pharma-split-pure {
+  background: linear-gradient(90deg, #10b981, #059669);
+  transition: width 0.3s ease;
+}
+
+.pharma-split-carrier {
+  background: linear-gradient(90deg, #94a3b8, #64748b);
+  transition: width 0.3s ease;
+}
+
+/* ----------------------------------------------------------------------
+ * ИНТЕРАКТИВНАЯ ТАБЛИЦА МЕНДЕЛЕЕВА
+ * ---------------------------------------------------------------------- */
+.mendeleev-table-wrap {
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  background: var(--card-sub-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 14px;
+  padding: 14px;
+  margin-top: 10px;
+}
+
+.mendeleev-grid {
+  display: grid;
+  grid-template-columns: repeat(18, 52px);
+  grid-template-rows: repeat(10, 52px);
+  gap: 4px;
+  min-width: 980px;
+  user-select: none;
+}
+
+.mendeleev-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.2s ease;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 2px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+.mendeleev-cell:hover {
+  transform: scale(1.18);
+  z-index: 10;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+
+.mendeleev-cell.is-dimmed {
+  opacity: 0.15 !important;
+  filter: grayscale(90%);
+  pointer-events: none;
+}
+
+.mendeleev-cell.is-bio-essential {
+  box-shadow: 0 0 0 2px #10b981, 0 0 10px rgba(16, 185, 129, 0.45);
+}
+
+.mendeleev-cell-num {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  font-size: 8.5px;
+  font-weight: 600;
+  opacity: 0.85;
+}
+
+.mendeleev-cell-bio-icon {
+  position: absolute;
+  top: 1px;
+  right: 2px;
+  font-size: 8.5px;
+}
+
+.mendeleev-cell-sym {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.1;
+  margin-top: 4px;
+}
+
+.mendeleev-cell-name {
+  font-size: 7.5px;
+  max-width: 46px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0.85;
+}
+
+.mendeleev-cell-mass {
+  font-size: 7px;
+  opacity: 0.75;
+}
+
+/* Цвета категорий Менделеева (Тёмная тема по умолчанию) */
+.chem-cat-alkali { background: rgba(239, 68, 68, 0.22); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+.chem-cat-alkaline-earth { background: rgba(249, 115, 22, 0.22); border-color: rgba(249, 115, 22, 0.45); color: #fdba74; }
+.chem-cat-transition { background: rgba(59, 130, 246, 0.22); border-color: rgba(59, 130, 246, 0.45); color: #93c5fd; }
+.chem-cat-post-transition { background: rgba(148, 163, 184, 0.2); border-color: rgba(148, 163, 184, 0.4); color: #cbd5e1; }
+.chem-cat-metalloid { background: rgba(20, 184, 166, 0.22); border-color: rgba(20, 184, 166, 0.45); color: #5eead4; }
+.chem-cat-nonmetal { background: rgba(16, 185, 129, 0.25); border-color: rgba(16, 185, 129, 0.5); color: #6ee7b7; }
+.chem-cat-halogen { background: rgba(6, 182, 212, 0.22); border-color: rgba(6, 182, 212, 0.45); color: #67e8f9; }
+.chem-cat-noble-gas { background: rgba(168, 85, 247, 0.22); border-color: rgba(168, 85, 247, 0.45); color: #d8b4fe; }
+.chem-cat-lanthanide { background: rgba(236, 72, 153, 0.22); border-color: rgba(236, 72, 153, 0.45); color: #f9a8d4; }
+.chem-cat-actinide { background: rgba(147, 51, 234, 0.22); border-color: rgba(147, 51, 234, 0.45); color: #e9d5ff; }
+
+/* Цвета категорий Менделеева (Светлая тема) */
+[data-theme="light"] .chem-cat-alkali { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+[data-theme="light"] .chem-cat-alkaline-earth { background: #ffedd5; border-color: #fdba74; color: #c2410c; }
+[data-theme="light"] .chem-cat-transition { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
+[data-theme="light"] .chem-cat-post-transition { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+[data-theme="light"] .chem-cat-metalloid { background: #ccfbf1; border-color: #5eead4; color: #0f766e; }
+[data-theme="light"] .chem-cat-nonmetal { background: #dcfce7; border-color: #86efac; color: #15803d; }
+[data-theme="light"] .chem-cat-halogen { background: #cffafe; border-color: #67e8f9; color: #0e7490; }
+[data-theme="light"] .chem-cat-noble-gas { background: #f3e8ff; border-color: #d8b4fe; color: #7e22ce; }
+[data-theme="light"] .chem-cat-lanthanide { background: #fce7f3; border-color: #f9a8d4; color: #be185d; }
+[data-theme="light"] .chem-cat-actinide { background: #fae8ff; border-color: #e879f9; color: #86198f; }
+
+/* Фильтры таблицы Менделеева */
+.mendeleev-filters-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.mendeleev-filter-btn {
+  padding: 6px 13px;
+  border-radius: 10px;
+  border: 1px solid var(--card-border);
+  background: var(--card-sub-bg);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mendeleev-filter-btn:hover {
+  color: var(--text-title);
+  border-color: var(--primary);
+}
+
+.mendeleev-filter-btn.active {
+  background: var(--pill-bg);
+  color: var(--pill-text);
+  border-color: var(--primary);
+  font-weight: 600;
+}
+
+/* Модальное окно свойств элемента Менделеева */
+.chem-element-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 10002;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.chem-element-modal-backdrop.active {
+  display: flex;
+}
+
+.chem-element-modal-card {
+  width: min(520px, 94vw);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  padding: 22px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  max-height: 85vh;
+  overflow-y: auto;
+  position: relative;
+}
+
+.mendeleev-modal-badge {
+  width: 68px;
+  height: 68px;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
 }
