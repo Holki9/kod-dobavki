@@ -34,10 +34,91 @@ function showToast(text) {
   }
 }
 
+// --------------------------------------------------------------------
+// ТЕМАТИЧЕСКИЙ ДВИЖОК (СВЕТЛАЯ / ТЁМНАЯ / СИСТЕМНАЯ)
+// --------------------------------------------------------------------
+let currentThemeSetting = 'system';
+
+function initTheme() {
+  try {
+    const saved = localStorage.getItem('kod_dobavki_theme');
+    if (saved && ['light', 'dark', 'system'].includes(saved)) {
+      currentThemeSetting = saved;
+    } else {
+      currentThemeSetting = 'system';
+    }
+  } catch (e) {
+    currentThemeSetting = 'system';
+  }
+  applyTheme(currentThemeSetting, false);
+
+  if (window.matchMedia) {
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    mql.addEventListener('change', () => {
+      if (currentThemeSetting === 'system') {
+        applyTheme('system', false);
+      }
+    });
+  }
+}
+
+function setAppTheme(theme) {
+  tactileTap();
+  currentThemeSetting = theme;
+  try {
+    localStorage.setItem('kod_dobavki_theme', theme);
+  } catch (e) {}
+  applyTheme(theme, true);
+}
+
+function applyTheme(theme, showNotice = false) {
+  const root = document.documentElement;
+  let resolvedTheme = theme;
+
+  if (theme === 'system') {
+    const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    resolvedTheme = isDark ? 'dark' : 'light';
+  }
+
+  root.setAttribute('data-theme', resolvedTheme);
+  root.setAttribute('data-theme-setting', theme);
+
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    if (btn.getAttribute('data-theme-val') === theme) {
+      btn.classList.add('active');
+    } else {
+      btn.classList.remove('active');
+    }
+  });
+
+  let themeColorMeta = document.querySelector('meta[name="theme-color"]');
+  if (!themeColorMeta) {
+    themeColorMeta = document.createElement('meta');
+    themeColorMeta.name = 'theme-color';
+    document.head.appendChild(themeColorMeta);
+  }
+  themeColorMeta.content = (resolvedTheme === 'dark') ? '#0C1210' : '#F7F8F6';
+
+  if (typeof updateSpotlightAfterTheme === 'function') {
+    updateSpotlightAfterTheme();
+  }
+
+  if (showNotice) {
+    const notices = {
+      light: 'Светлая тема включена',
+      dark: 'Тёмная тема включена',
+      system: 'Системная тема установлена'
+    };
+    showToast(notices[theme] || 'Тема обновлена');
+  }
+}
+
+// --------------------------------------------------------------------
 // 2. Управление экранами и вкладками
+// --------------------------------------------------------------------
 let currentTabIndex = 0;
 
-function switchTab(idx) {
+function switchTab(idx, syncSpotlight = true) {
   tactileTap();
   currentTabIndex = idx;
 
@@ -46,7 +127,9 @@ function switchTab(idx) {
     else panel.classList.remove('active');
   });
 
-  document.querySelectorAll('.dock-btn').forEach((btn, i) => {
+  // Синхронизация активного состояния кнопок
+  const navItems = document.querySelectorAll('.spotlight-nav .nav-item');
+  navItems.forEach((btn, i) => {
     if (i === idx) btn.classList.add('active');
     else btn.classList.remove('active');
   });
@@ -55,6 +138,10 @@ function switchTab(idx) {
 
   if (idx === 1) {
     setTimeout(initCarouselObserver, 80);
+  }
+
+  if (syncSpotlight && typeof setSpotlightTab === 'function') {
+    setSpotlightTab(idx, false);
   }
 }
 
@@ -1191,11 +1278,207 @@ function skipSplash() {
   if (splash) splash.classList.add('hidden');
 }
 
+// --------------------------------------------------------------------
+// 7.5. SPOTLIGHT GLASSY NAVIGATION ENGINE
+// --------------------------------------------------------------------
+let setSpotlightTab = function() {};
+let updateSpotlightAfterTheme = function() {};
+
+function initSpotlightNavigation() {
+  const nav = document.getElementById('spotlightNav');
+  const rig = document.getElementById('spotlightRig');
+  if (!nav || !rig) return;
+
+  const items = Array.from(nav.querySelectorAll('.nav-item'));
+  if (!items.length) return;
+
+  const RIG_HALF = 50; // половина ширины .spotlight-rig (100px / 2)
+  let activeIndex = currentTabIndex || 0;
+  let tabCenters = [];
+
+  let currentX = 0;
+  let targetX = 0;
+  let isDragging = false;
+  let animFrame = null;
+
+  function haptic(ms = 10) {
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+      try { navigator.vibrate(ms); } catch (e) {}
+    }
+  }
+
+  function onTabChange(index) {
+    switchTab(index, false);
+  }
+
+  function measureCenters() {
+    const navRect = nav.getBoundingClientRect();
+    if (navRect.width === 0) return;
+    tabCenters = items.map((btn) => {
+      const r = btn.getBoundingClientRect();
+      return r.left - navRect.left + r.width / 2;
+    });
+  }
+
+  function updateIconsGlow(x) {
+    if (!tabCenters.length) return;
+    const step = tabCenters.length > 1 ? tabCenters[1] - tabCenters[0] : 76;
+    items.forEach((btn, i) => {
+      const dist = Math.abs(x - tabCenters[i]);
+      const glow = Math.max(0, 1 - dist / (step * 0.95));
+      btn.style.setProperty('--glow', glow.toFixed(3));
+    });
+  }
+
+  function render(x) {
+    rig.style.transform = `translate3d(${x - RIG_HALF}px, 0, 0)`;
+    updateIconsGlow(x);
+  }
+
+  function animate() {
+    const ease = isDragging ? 0.35 : 0.18;
+    const dx = targetX - currentX;
+
+    if (Math.abs(dx) < 0.25) {
+      currentX = targetX;
+      render(currentX);
+      animFrame = null;
+      return;
+    }
+
+    currentX += dx * ease;
+    render(currentX);
+    animFrame = requestAnimationFrame(animate);
+  }
+
+  function startAnim() {
+    if (!animFrame) {
+      animFrame = requestAnimationFrame(animate);
+    }
+  }
+
+  function getNearestIndex(x) {
+    let bestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < tabCenters.length; i++) {
+      const d = Math.abs(x - tabCenters[i]);
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = i;
+      }
+    }
+    return bestIdx;
+  }
+
+  function setActiveIndex(newIdx, triggerVibrate = true) {
+    if (newIdx !== activeIndex) {
+      activeIndex = newIdx;
+      items.forEach((btn, i) => {
+        if (i === activeIndex) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      if (triggerVibrate) haptic(10);
+      onTabChange(activeIndex);
+    }
+  }
+
+  function pointerToLocalX(e) {
+    const rect = nav.getBoundingClientRect();
+    const rawX = e.clientX - rect.left;
+    const minX = tabCenters[0] || 0;
+    const maxX = tabCenters[tabCenters.length - 1] || rect.width;
+    return Math.max(minX, Math.min(maxX, rawX));
+  }
+
+  nav.addEventListener('pointerdown', (e) => {
+    nav.setPointerCapture(e.pointerId);
+    isDragging = true;
+    nav.classList.add('is-dragging');
+
+    const x = pointerToLocalX(e);
+    targetX = x;
+    const nearest = getNearestIndex(x);
+    setActiveIndex(nearest, true);
+    startAnim();
+  });
+
+  nav.addEventListener('pointermove', (e) => {
+    if (!isDragging) return;
+    const x = pointerToLocalX(e);
+    targetX = x;
+    const nearest = getNearestIndex(x);
+    setActiveIndex(nearest, true);
+    startAnim();
+  });
+
+  function endDrag() {
+    if (!isDragging) return;
+    isDragging = false;
+    nav.classList.remove('is-dragging');
+    if (tabCenters[activeIndex] !== undefined) {
+      targetX = tabCenters[activeIndex];
+    }
+    startAnim();
+  }
+
+  nav.addEventListener('pointerup', endDrag);
+  nav.addEventListener('pointercancel', endDrag);
+
+  // Клик для вспомогательной доступности
+  items.forEach((btn, idx) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      setSpotlightTab(idx, true);
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    measureCenters();
+    if (tabCenters[activeIndex] !== undefined) {
+      currentX = tabCenters[activeIndex];
+      targetX = currentX;
+      render(currentX);
+    }
+  });
+
+  setSpotlightTab = function (newIdx, triggerVibrate = false) {
+    if (!tabCenters.length) measureCenters();
+    if (newIdx >= 0 && newIdx < items.length) {
+      activeIndex = newIdx;
+      items.forEach((btn, i) => {
+        if (i === activeIndex) btn.classList.add('active');
+        else btn.classList.remove('active');
+      });
+      if (triggerVibrate) haptic(10);
+      if (tabCenters[activeIndex] !== undefined) {
+        targetX = tabCenters[activeIndex];
+        startAnim();
+      }
+    }
+  };
+
+  updateSpotlightAfterTheme = function () {
+    measureCenters();
+    if (tabCenters[activeIndex] !== undefined) {
+      render(tabCenters[activeIndex]);
+    }
+  };
+
+  measureCenters();
+  if (tabCenters.length && tabCenters[activeIndex] !== undefined) {
+    currentX = tabCenters[activeIndex];
+    targetX = currentX;
+    render(currentX);
+  }
+}
+
 // 8. Инициализация приложения
 document.addEventListener('DOMContentLoaded', () => {
+  initTheme();
   renderCarouselCards();
   renderQuizStep();
   runMedicalSplash();
+  setTimeout(initSpotlightNavigation, 40);
 
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
@@ -1204,3 +1487,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// Запуск инициализации темы при первой загрузке скрипта
+initTheme();
