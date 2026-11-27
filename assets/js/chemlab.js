@@ -408,7 +408,54 @@ function filterMendeleev(categoryKey, btnEl) {
 
 function onMendeleevSearch(inputEl) {
   mendeleevSearchQuery = inputEl.value.trim().toLowerCase();
+  const clearBtn = document.getElementById('mendeleevClearBtn');
+  if (clearBtn) {
+    if (mendeleevSearchQuery.length > 0) clearBtn.classList.add('visible');
+    else clearBtn.classList.remove('visible');
+  }
   renderMendeleevTable();
+}
+
+function clearMendeleevSearch() {
+  if (typeof tactileTap === 'function') tactileTap();
+  const input = document.getElementById('mendeleevSearchInput');
+  const clearBtn = document.getElementById('mendeleevClearBtn');
+  if (input) {
+    input.value = '';
+    input.focus();
+  }
+  mendeleevSearchQuery = '';
+  if (clearBtn) clearBtn.classList.remove('visible');
+  renderMendeleevTable();
+}
+
+let mendeleevZoomLevel = 1.0;
+function zoomMendeleev(delta) {
+  if (typeof tactileTap === 'function') tactileTap();
+  setMendeleevZoom(mendeleevZoomLevel + delta);
+}
+
+function resetMendeleevZoom() {
+  if (typeof tactileTap === 'function') tactileTap();
+  setMendeleevZoom(1.0);
+}
+
+function setMendeleevZoom(val) {
+  mendeleevZoomLevel = Math.max(0.6, Math.min(1.8, Math.round(val * 100) / 100));
+  const grid = document.getElementById('mendeleevGridContainer');
+  const wrap = document.getElementById('mendeleevTableWrap');
+  const badge = document.getElementById('mendeleevZoomBadge');
+  if (grid) {
+    grid.style.transform = `scale(${mendeleevZoomLevel})`;
+    grid.style.transformOrigin = 'top left';
+  }
+  if (wrap) {
+    const baseH = 580;
+    wrap.style.minHeight = `${Math.round(baseH * mendeleevZoomLevel) + 20}px`;
+  }
+  if (badge) {
+    badge.textContent = `${Math.round(mendeleevZoomLevel * 100)}%`;
+  }
 }
 
 function renderMendeleevTable() {
@@ -435,6 +482,12 @@ function renderMendeleevTable() {
   });
 
   const matchingNums = new Set(filtered.map(e => e.num));
+
+  // Обновление счётчика найденных элементов
+  const countBadge = document.getElementById('mendeleevSearchCount');
+  if (countBadge) {
+    countBadge.textContent = `${filtered.length} из 118`;
+  }
 
   // Полноразмерная решётка
   container.innerHTML = MENDELEEV_ELEMENTS.map(el => {
@@ -463,7 +516,7 @@ function renderMendeleevTable() {
            onclick="openElementModal(${el.num})"
            title="${el.name} (${el.sym})">
         <span class="mendeleev-cell-num">${el.num}</span>
-        ${el.bio ? '<span class="mendeleev-cell-bio-icon">🌿</span>' : ''}
+        ${el.bio ? '<span class="mendeleev-cell-bio-icon" title="Биогенный элемент"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>' : ''}
         <span class="mendeleev-cell-sym">${el.sym}</span>
         <span class="mendeleev-cell-name">${el.name}</span>
         <span class="mendeleev-cell-mass">${el.mass.toFixed(1)}</span>
@@ -492,7 +545,7 @@ function openElementModal(elementNum) {
       <div>
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
           <h2 style="font-size: 20px; font-weight: 700; color: var(--text-title); margin: 0;">${el.name}</h2>
-          ${el.bio ? '<span class="supp-priority-pill" style="font-size: 11px;">🌿 Биогенный элемент</span>' : ''}
+          ${el.bio ? '<span class="supp-priority-pill" style="font-size: 11px; display: inline-flex; align-items: center; gap: 4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>Биогенный элемент</span>' : ''}
         </div>
         <div style="font-size: 13px; color: var(--text-dim); margin-top: 2px;">${el.latin} • Группа ${el.group}, Период ${el.period}</div>
         <div class="team-badge" style="margin-top: 6px;">${el.catRu}</div>
@@ -559,6 +612,10 @@ window.onPharmaMineralChange = onPharmaMineralChange;
 window.recalculatePharmaDose = recalculatePharmaDose;
 window.filterMendeleev = filterMendeleev;
 window.onMendeleevSearch = onMendeleevSearch;
+window.clearMendeleevSearch = clearMendeleevSearch;
+window.zoomMendeleev = zoomMendeleev;
+window.resetMendeleevZoom = resetMendeleevZoom;
+window.setMendeleevZoom = setMendeleevZoom;
 window.renderMendeleevTable = renderMendeleevTable;
 window.openElementModal = openElementModal;
 window.closeElementModal = closeElementModal;

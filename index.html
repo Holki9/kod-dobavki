@@ -26,7 +26,7 @@
     *, *::before, *::after { -webkit-tap-highlight-color: transparent !important; outline: none !important; }
   </style>
 
-  <link rel="stylesheet" href="assets/css/style.css?v=5.4">
+  <link rel="stylesheet" href="assets/css/style.css?v=5.5">
   <link rel="icon" type="image/png" href="assets/images/logo_transparent.png">
 </head>
 <body>
@@ -408,19 +408,22 @@
         </div>
       </div>
 
-      <!-- Внутренняя панель вкладок лаборатории (Sub-tabs) -->
+      <!-- Внутренняя панель вкладок лаборатории (Segmented Control — 100% без коллизий) -->
       <div class="chem-subtabs-bar">
         <button type="button" class="chem-subtab-btn active" data-tab="calc" onclick="switchChemSubTab('calc')">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-          Калькулятор формул
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+          <span class="chem-tab-title-short">Формулы</span>
+          <span class="chem-tab-title-full">Калькулятор формул</span>
         </button>
         <button type="button" class="chem-subtab-btn" data-tab="pharma" onclick="switchChemSubTab('pharma')">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
-          Чистое вещество (соли/хелаты)
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
+          <span class="chem-tab-title-short">Соли и дозы</span>
+          <span class="chem-tab-title-full">Чистое вещество (соли)</span>
         </button>
         <button type="button" class="chem-subtab-btn" data-tab="periodic" onclick="switchChemSubTab('periodic')">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
-          Таблица Менделеева
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
+          <span class="chem-tab-title-short">Таблица</span>
+          <span class="chem-tab-title-full">Таблица Менделеева</span>
         </button>
       </div>
 
@@ -428,25 +431,53 @@
       <div class="chem-tab-content active" id="chemView_calc">
         <div class="chem-formula-card">
           <label style="display: block; font-size: 14px; font-weight: 600; color: var(--text-title); margin-bottom: 8px;">
-            Введите любую химическую формулу вещества:
+            Введите химическую формулу вещества:
           </label>
-          <div style="display: flex; gap: 10px; margin-bottom: 12px; flex-wrap: wrap;">
-            <div style="flex: 1; min-width: 220px;">
+          <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
+            <div class="chem-input-wrap">
+              <span class="chem-input-icon" aria-hidden="true">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+              </span>
               <input type="text" id="chemFormulaInput" class="chem-input-field" placeholder="Например: C6H12O6, Mg3(C6H5O7)2, NaCl, FeSO4*7H2O" value="C6H12O6" oninput="runFormulaCalculation()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
             </div>
             <button type="button" class="btn-quest-next" onclick="runFormulaCalculation()" style="padding: 11px 22px; font-weight: 600;">Рассчитать</button>
           </div>
 
-          <div style="font-size: 12px; color: var(--text-sub); margin-bottom: 6px;">Быстрые примеры для анализа:</div>
+          <!-- Центрированные пресеты с объемом и тенью -->
+          <div class="chem-presets-label">Быстрые примеры для анализа:</div>
           <div class="chem-presets-row">
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C6H12O6')">Глюкоза (C6H12O6)</button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C8H10N4O2')">Кофеин (C8H10N4O2)</button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C27H44O')">Витамин D3 (C27H44O)</button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C9H8O4')">Аспирин (C9H8O4)</button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C22H32O2')">ДГК / DHA (C22H32O2)</button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('Mg3(C6H5O7)2')">Цитрат магния</button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('FeSO4*7H2O')">Железный купорос</button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('NaCl')">Соль NaCl</button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C6H12O6')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Глюкоза (C6H12O6)</span>
+            </button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C8H10N4O2')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Кофеин (C8H10N4O2)</span>
+            </button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C27H44O')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Витамин D3 (C27H44O)</span>
+            </button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C9H8O4')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Аспирин (C9H8O4)</span>
+            </button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C22H32O2')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>ДГК / DHA (C22H32O2)</span>
+            </button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('Mg3(C6H5O7)2')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Цитрат магния</span>
+            </button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('FeSO4*7H2O')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Железный купорос</span>
+            </button>
+            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('NaCl')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>Соль NaCl</span>
+            </button>
           </div>
 
           <div id="chemFormulaError" style="display: none; color: #ef4444; font-size: 13px; margin-top: 12px; padding: 10px 14px; background: rgba(239, 68, 68, 0.1); border-radius: 8px;"></div>
@@ -562,9 +593,9 @@
               <div id="pharmaSplitPure" class="pharma-split-pure" style="width: 20%;">20%</div>
               <div id="pharmaSplitCarrier" class="pharma-split-carrier" style="width: 80%;">80%</div>
             </div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px; color: var(--text-dim);">
-              <span>🟩 Чистый ион минерала</span>
-              <span>⬜ Органическая кислота / аминокислота (носитель)</span>
+            <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); gap: 12px; flex-wrap: wrap; margin-top: 4px;">
+              <span style="display: inline-flex; align-items: center; gap: 6px;"><span class="chem-legend-dot pure"></span> Чистый ион минерала</span>
+              <span style="display: inline-flex; align-items: center; gap: 6px;"><span class="chem-legend-dot carrier"></span> Органическая кислота / аминокислота (носитель)</span>
             </div>
 
             <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
@@ -579,37 +610,73 @@
 
       <!-- ВКЛАДКА 3: ИНТЕРАКТИВНАЯ ТАБЛИЦА МЕНДЕЛЕЕВА -->
       <div class="chem-tab-content" id="chemView_periodic">
-        <div class="chem-formula-card" style="padding-bottom: 12px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px;">
+        <div class="chem-formula-card" style="padding-bottom: 14px;">
+          <!-- Шапка и поисковик -->
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
             <div>
               <h3 style="font-size: 18px; font-weight: 700; color: var(--text-title); margin: 0 0 4px;">
                 Периодическая система элементов Д.И. Менделеева
               </h3>
               <p style="font-size: 13px; color: var(--text-sub); margin: 0;">
-                Все 118 химических элементов с акцентом на биогенные макро- и микроэлементы здоровья человека
+                Все 118 химических элементов с фокусом на биогенные макро- и микроэлементы здоровья человека
               </p>
             </div>
-            <div style="min-width: 240px;">
-              <input type="text" class="chem-input-field" placeholder="🔍 Поиск (Кальций, Fe, 26, Ferrum)..." oninput="onMendeleevSearch(this)">
+            <div class="chem-search-bar-container">
+              <div class="chem-search-wrap">
+                <span class="chem-search-icon" aria-hidden="true">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"/>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                </span>
+                <input type="text" id="mendeleevSearchInput" class="chem-search-input" placeholder="Поиск (Кальций, Fe, 26, Ferrum)..." oninput="onMendeleevSearch(this)" autocomplete="off">
+                <button type="button" class="chem-search-clear" id="mendeleevClearBtn" onclick="clearMendeleevSearch()" title="Очистить поиск" aria-label="Очистить поиск">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                  </svg>
+                </button>
+              </div>
+              <div id="mendeleevSearchCount" class="chem-search-count-badge">118 элементов</div>
             </div>
           </div>
 
-          <!-- Фильтры категорий -->
-          <div class="mendeleev-filters-bar">
-            <span style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-right: 4px;">Фильтр:</span>
-            <button type="button" class="mendeleev-filter-btn active" onclick="filterMendeleev('all', this)">Все (118)</button>
-            <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('bio', this)" style="border-color: #10b981; color: #10b981;">🌿 Биогенные в теле</button>
-            <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('metal', this)">Металлы</button>
-            <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('nonmetal', this)">Неметаллы</button>
-            <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('gas', this)">Газы</button>
+          <!-- Строка управления (Фильтры + Зум) -->
+          <div class="mendeleev-controls-row">
+            <div class="mendeleev-filters-bar">
+              <span style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-right: 2px;">Фильтр:</span>
+              <button type="button" class="mendeleev-filter-btn active" onclick="filterMendeleev('all', this)">Все</button>
+              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('bio', this)">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+                Биогенные
+              </button>
+              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('metal', this)">Металлы</button>
+              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('nonmetal', this)">Неметаллы</button>
+              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('gas', this)">Газы</button>
+            </div>
+
+            <!-- Панель масштабирования таблицы Менделеева -->
+            <div class="mendeleev-zoom-bar" title="Масштабирование таблицы">
+              <button type="button" class="mendeleev-zoom-btn" onclick="zoomMendeleev(-0.15)" title="Уменьшить масштаб" aria-label="Уменьшить масштаб">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <span id="mendeleevZoomBadge" class="mendeleev-zoom-badge" onclick="resetMendeleevZoom()" title="Сбросить масштаб (100%)">100%</span>
+              <button type="button" class="mendeleev-zoom-btn" onclick="zoomMendeleev(0.15)" title="Увеличить масштаб" aria-label="Увеличить масштаб">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              </button>
+              <button type="button" class="mendeleev-zoom-btn" onclick="resetMendeleevZoom()" title="Сбросить масштаб" aria-label="Сбросить масштаб">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
+              </button>
+            </div>
           </div>
 
-          <div style="font-size: 11.5px; color: var(--text-dim); margin-bottom: 8px;">
-            💡 Нажмите на любой элемент таблицы, чтобы изучить его детальные свойства, суточную потребность, биологическую роль и пищевые источники. Поддерживается горизонтальная прокрутка для мобильных экранов.
+          <div class="chem-info-note">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+            <span>Нажмите на любой элемент для изучения биологической роли, нормы и источников. Доступно масштабирование и прокрутка.</span>
           </div>
 
-          <!-- Интерактивная решётка таблицы -->
-          <div class="mendeleev-table-wrap">
+          <!-- Интерактивная решётка таблицы с поддержкой зума -->
+          <div class="mendeleev-table-wrap" id="mendeleevTableWrap">
             <div class="mendeleev-grid" id="mendeleevGridContainer">
               <!-- Ячейки 118 элементов Менделеева генерируются через chemlab.js -->
             </div>
@@ -811,7 +878,7 @@
 
   <!-- Подключение скриптов базы данных и приложения -->
   <script src="assets/js/data.js?v=3.6"></script>
-  <script src="assets/js/chemlab.js?v=5.4"></script>
-  <script src="assets/js/app.js?v=5.4"></script>
+  <script src="assets/js/chemlab.js?v=5.5"></script>
+  <script src="assets/js/app.js?v=5.5"></script>
 </body>
 </html>
