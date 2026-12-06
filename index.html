@@ -1,894 +1,301 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Код Добавки — Научный гид по БАДам и витаминам</title>
-  <meta name="description" content="Интерактивный научный гид «Код Добавки»: карусель препаратов, пошаговый опросник и персональный график приёма в светлом эко-дизайне.">
-  
-  <!-- Защитные инлайн-стили и предварительная инициализация темы без мерцания -->
-  <script>
-    (function() {
-      try {
-        var saved = localStorage.getItem('kod_dobavki_theme') || 'system';
-        var resolved = saved;
-        if (saved === 'system') {
-          resolved = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
-        }
-        document.documentElement.setAttribute('data-theme', resolved);
-        document.documentElement.setAttribute('data-theme-setting', saved);
-      } catch(e) {}
-    })();
-  </script>
-  <style>
-    body { background-color: var(--bg-body) !important; color: var(--text-main) !important; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, sans-serif; transition: background-color 0.2s ease, color 0.2s ease; }
-    .header-logo-badge { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 8px; background: rgba(45, 106, 79, 0.08); border: 1px solid rgba(45, 106, 79, 0.2); flex-shrink: 0; }
-    *, *::before, *::after { -webkit-tap-highlight-color: transparent !important; outline: none !important; }
-  </style>
-
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>КОД ДОБАВКИ — Атлас нутрицевтиков и доказательной фармакопеи</title>
+  <meta name="description" content="Код Добавки: редакционный научный атлас 18 нутрицевтиков, 54 оригинальных препаратов, клинический подбор, хронобиология и молекулярная лаборатория.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=5.5">
-  <link rel="stylesheet" href="assets/css/luxe-glass.css?v=6.0">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,600;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/atelier.css?v=7.0">
   <link rel="icon" type="image/png" href="assets/images/logo_transparent.png">
 </head>
 <body>
 
-  <!-- ====================================================================
-       1. ЗАСТАВКА: ПОЯВЛЕНИЕ ЛОГОТИПА «КОД ДОБАВКИ» ИЗ ГРАФИКА ЭКГ
-       ==================================================================== -->
-  <div id="splash-screen">
-    <div class="splash-top-meta">
-      <span>СКАНЕР ЧИСТОТЫ · II ОТВЕДЕНИЕ</span>
-      <button class="splash-skip-btn tactile" onclick="skipSplash()">Пропустить</button>
-    </div>
+  <!-- Mobile Top Bar -->
+  <header class="mobile-bar">
+    <button class="icon-btn" id="btnMobileMenu" aria-label="Меню">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="7" x2="21" y2="7"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="17" x2="21" y2="17"/></svg>
+    </button>
+    <div style="font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:0.06em;text-transform:uppercase;">КОД ДОБАВКИ</div>
+    <button class="icon-btn" id="btnMobileTheme" aria-label="Сменить тему">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+    </button>
+  </header>
 
-    <div class="splash-stage" id="splash-stage">
-      <canvas id="splash-ecg-canvas"></canvas>
+  <div class="rail-backdrop" id="railBackdrop"></div>
 
-      <div class="splash-ecg-hud">
-        <span>ЭКГ-ИМПУЛЬС · 25 ММ/С</span>
-        <span id="splash-bpm-readout">ЧСС 72 УД/МИН</span>
-      </div>
-
-      <!-- Векторный логотип КОД ДОБАВКИ, проявляющийся из импульса графика -->
-      <div class="brand-reveal-stack">
-        <svg class="brand-emblem-svg" viewBox="0 0 210 215" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Логотип Код Добавки">
-          <!-- Темно-синий клинический щит (#0F3557) -->
-          <path id="logo-shield-path"
-            d="M105 16 C125 32, 152 38, 174 40 L174 96 C174 144, 144 176, 105 196 C66 176, 36 144, 36 96 L36 40 C58 38, 85 32, 105 16 Z"
-            stroke-width="11"
-            stroke-linejoin="round"
-            stroke-linecap="round" />
-
-          <!-- Зеленая лупа со стилизованной буквой К и рукояткой (#3B8258) -->
-          <g id="logo-lens-group">
-            <!-- Внешнее кольцо лупы -->
-            <circle cx="101" cy="95" r="47" stroke="var(--logo-lens)" stroke-width="11.5" fill="var(--card-bg)" fill-opacity="0.72" />
-
-            <!-- Стилизованная буква К, интегрированная в линзу -->
-            <path d="M84 55 L84 135" stroke="var(--logo-lens)" stroke-width="13" stroke-linecap="round" />
-            <path d="M126 57 L88 95 L130 133" stroke="var(--logo-lens)" stroke-width="12.5" stroke-linecap="round" stroke-linejoin="round" />
-
-            <!-- Рукоятка лупы в правый нижний угол -->
-            <line x1="136" y1="130" x2="152" y2="146" stroke="var(--logo-lens)" stroke-width="11" stroke-linecap="round" />
-            <rect x="145" y="139" width="38" height="17" rx="8.5" transform="rotate(45 145 139)" fill="var(--logo-lens)" />
-          </g>
-
-          <!-- Двоичный код 11011 и тег </> внутри линзы -->
-          <g id="logo-binary-group" fill="var(--logo-lens)">
-            <!-- Верхний двоичный блок 11011 -->
-            <text x="104" y="65" font-family="monospace" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.5">11011</text>
-            <rect x="93" y="69" width="2.5" height="6" rx="1" />
-            <rect x="98" y="69" width="2.5" height="8" rx="1" />
-            <rect x="103" y="69" width="2.5" height="5" rx="1" />
-            <rect x="108" y="69" width="2.5" height="7" rx="1" />
-
-            <!-- Нижний двоичный блок 11011 -->
-            <rect x="93" y="112" width="2.5" height="7" rx="1" />
-            <rect x="98" y="110" width="2.5" height="9" rx="1" />
-            <rect x="103" y="113" width="2.5" height="6" rx="1" />
-            <rect x="108" y="111" width="2.5" height="8" rx="1" />
-            <text x="104" y="128" font-family="monospace" font-size="9.5" font-weight="800" text-anchor="middle" letter-spacing="0.5">11011</text>
-
-            <!-- Символ кода </> справа внутри линзы -->
-            <text x="128" y="99" font-family="monospace" font-size="13.5" font-weight="900" text-anchor="middle">&lt;/&gt;</text>
-          </g>
-        </svg>
-
-        <!-- Типографика бренда -->
-        <div class="brand-wordmark">
-          <div class="brand-wordmark-line1">КОД</div>
-          <div class="brand-wordmark-line2">ДОБАВКИ</div>
-          <div class="brand-tagline">ИНФОРМАЦИЯ • ЧИСТОТА • ЗДОРОВЬЕ</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="splash-progress-wrap">
-      <div class="splash-progress-row">
-        <span id="splash-status-text">Считывание ЭКГ-импульса...</span>
-        <span id="splash-pct-text">0%</span>
-      </div>
-      <div class="splash-bar-track">
-        <div class="splash-bar-fill" id="splash-bar-fill"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Главный контейнер приложения -->
-  <div class="app-container">
-
-    <!-- Верхняя статусная панель (Header) -->
-    <header class="header-bar">
-      <div class="brand-wrapper" onclick="switchTab(0)">
-        <div class="header-logo-badge" title="Код Добавки">
-          <svg width="22" height="22" viewBox="0 0 210 215" fill="none">
-            <path d="M105 16 C125 32, 152 38, 174 40 L174 96 C174 144, 144 176, 105 196 C66 176, 36 144, 36 96 L36 40 C58 38, 85 32, 105 16 Z" stroke="var(--logo-shield)" stroke-width="15" stroke-linejoin="round" />
-            <circle cx="101" cy="95" r="46" stroke="var(--logo-lens)" stroke-width="14" />
-            <path d="M85 58 L85 132 M124 60 L89 95 L127 130" stroke="var(--logo-lens)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" />
-            <line x1="136" y1="130" x2="168" y2="162" stroke="var(--logo-lens)" stroke-width="18" stroke-linecap="round" />
-          </svg>
-        </div>
-        <div class="brand-title-box">
-          <h1>Код Добавки</h1>
-          <p>Научный гид по нутрицевтикам</p>
+  <div class="shell">
+    <!-- Architectural Left Sidebar Navigation -->
+    <aside class="rail" id="rail">
+      <div class="rail-brand" data-jump="overview">
+        <div class="brand-monogram">КД</div>
+        <div class="brand-meta">
+          <strong>Код Добавки</strong>
+          <span>Pharmacopoeia OS</span>
         </div>
       </div>
 
-      <div class="header-right-tools">
-        <!-- Трёхпозиционный переключатель темы (Светлая / Тёмная / Системная) -->
-        <div class="theme-switcher-pill" id="themeSwitcher" role="radiogroup" aria-label="Выбор темы оформления">
-          <button type="button" class="theme-btn" data-theme-val="light" onclick="setAppTheme('light')" title="Светлая тема" aria-label="Светлая тема">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
-          </button>
-          <button type="button" class="theme-btn" data-theme-val="dark" onclick="setAppTheme('dark')" title="Тёмная тема" aria-label="Тёмная тема">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          </button>
-          <button type="button" class="theme-btn" data-theme-val="system" onclick="setAppTheme('system')" title="Системная тема" aria-label="Системная тема">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
-          </button>
-        </div>
+      <nav class="rail-nav" aria-label="Навигация">
+        <button class="rail-link active" data-view="overview"><span class="idx">01</span><span>Обзор</span></button>
+        <button class="rail-link" data-view="atlas"><span class="idx">02</span><span>Атлас нутрицевтиков</span></button>
+        <button class="rail-link" data-view="quiz"><span class="idx">03</span><span>Клинический подбор</span></button>
+        <button class="rail-link" data-view="chrono"><span class="idx">04</span><span>Хронобиология</span></button>
+        <button class="rail-link" data-view="lab"><span class="idx">05</span><span>Мол. лаборатория</span></button>
+        <button class="rail-link" data-view="team"><span class="idx">06</span><span>Команда и этика</span></button>
+      </nav>
 
-        <button type="button" class="btn-header-cta" onclick="switchTab(2)">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          <span>Тест подбора</span>
-        </button>
+      <div class="rail-footer">
+        <div class="theme-toggle-row">
+          <button class="theme-opt active" data-theme="dark">Noir</button>
+          <button class="theme-opt" data-theme="light">Alabaster</button>
+        </div>
+        <div class="rail-note">18 МОЛЕКУЛ · 54 БРЕНДА · 2026</div>
       </div>
-    </header>
+    </aside>
 
-    <!-- ЭКРАН 0: ГЛАВНАЯ (HOME) -->
-    <main class="screen-panel active" id="screenPanel0">
-      <div class="home-grid">
-        
-        <!-- Левая колонка -->
-        <div>
-          <div class="bento-card">
-            <div class="badge-tag">
-              Справочник
-            </div>
-            <h1 class="hero-title">Научный путеводитель по <span>БАДам и витаминам</span></h1>
-            <p class="hero-desc">
-              База знаний по 18 ключевым нутрицевтикам с оригинальными препаратами, составами и витриной карточек без лишнего информационного шума.
-            </p>
+    <!-- Main Content Viewport -->
+    <main class="viewport">
 
-            <div class="stats-grid">
-              <div class="stat-box">
-                <div class="stat-number">18 нутрицевтиков</div>
-                <div class="stat-desc">Доказанная фармакопея</div>
-              </div>
-              <div class="stat-box">
-                <div class="stat-number">54 препарата</div>
-                <div class="stat-desc">Оригинальные составы и бренды</div>
-              </div>
-              <div class="stat-box" onclick="switchTab(5)" style="cursor: pointer;">
-                <div class="stat-number" style="color: var(--primary);">8 авторов</div>
-                <div class="stat-desc">Научный коллектив проекта</div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Баннер теста -->
-          <div class="bento-card bento-card-action" onclick="switchTab(2)" style="cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <div>
-                <div class="badge-tag">
-                  Персональный скрининг
-                </div>
-                <div style="font-size: 15px; font-weight: 600; color: var(--text-title); margin-top: 2px;">
-                  Пройти тест из 10 вопросов
-                </div>
-                <div style="font-size: 12.5px; color: var(--text-sub); margin-top: 4px;">
-                  Подбор добавок по питанию, стрессу, сну и активности
-                </div>
-              </div>
-              <div class="bento-action-arrow">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Правая колонка -->
-        <div>
-          <div class="bento-card" onclick="switchTab(1)" style="cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="cat-badge">Каталог</span>
-              <span style="color: var(--primary);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
-              </span>
-            </div>
-            <div style="font-size: 15px; font-weight: 600; color: var(--text-title); margin-bottom: 6px;">Каталог препаратов</div>
-            <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.45; margin-bottom: 14px;">
-              База знаний по 18 нутрицевтикам: Витамины D3, C, A, E, Магний, Омега-3, Коллаген, BCAA, Протеин, Креатин и др.
-            </p>
-            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
-              <span class="brand-pill">Solgar</span>
-              <span class="brand-pill">NOW Foods</span>
-              <span class="brand-pill">Doppelherz</span>
-              <span class="brand-pill">Эвалар</span>
-            </div>
-          </div>
-
-          <div class="bento-card" onclick="switchTab(3)" style="cursor: pointer;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="cat-badge">Таймлайн</span>
-              <span style="color: var(--primary);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              </span>
-            </div>
-            <div style="font-size: 15px; font-weight: 600; color: var(--text-title); margin-bottom: 6px;">График приёма без конфликтов</div>
-            <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.45;">
-              Распределение на утро, день и вечер с учетом взаимной совместимости и синергии микроэлементов.
-            </p>
-          </div>
-
-          <div class="bento-card" onclick="switchTab(4)" style="cursor: pointer; border-color: rgba(94, 252, 232, 0.28);">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-              <span class="cat-badge" style="background: rgba(94, 252, 232, 0.12); color: var(--primary);">Лаборатория</span>
-              <span style="color: var(--primary);">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v6.292a7 7 0 1 0 4 0V2h-4Z"/><path d="M8.5 2h7"/></svg>
-              </span>
-            </div>
-            <div style="font-size: 15px; font-weight: 600; color: var(--text-title); margin-bottom: 6px;">Химическая лаборатория</div>
-            <p style="font-size: 12.5px; color: var(--text-sub); line-height: 1.45;">
-              Молекулярный калькулятор любых химических формул, пересчёт чистых солей и биогенная таблица Менделеева.
-            </p>
-          </div>
-        </div>
-
-      </div>
-    </main>
-
-    <!-- ЭКРАН 1: КАРУСЕЛЬ КАТАЛОГА (SCREEN 1) -->
-    <section class="screen-panel" id="screenPanel1">
-      <div class="carousel-section-hdr">
-        <div class="carousel-title-col">
-          <h2>Каталог нутрицевтиков</h2>
-          <p>Доказательная фармакопея, дозировки и оригинальные составы</p>
-        </div>
-      </div>
-
-      <!-- Фильтры категорий -->
-      <div class="cat-filter-track" id="catFilterTrack">
-        <button type="button" class="cat-btn active" data-cat="all" onclick="filterCatalog('all', this)">Все (18)</button>
-        <button type="button" class="cat-btn" data-cat="vitamins" onclick="filterCatalog('vitamins', this)">Витамины</button>
-        <button type="button" class="cat-btn" data-cat="minerals" onclick="filterCatalog('minerals', this)">Минералы</button>
-        <button type="button" class="cat-btn" data-cat="sport" onclick="filterCatalog('sport', this)">Спорт и энергия</button>
-        <button type="button" class="cat-btn" data-cat="sleep" onclick="filterCatalog('sleep', this)">Сон и стресс</button>
-        <button type="button" class="cat-btn" data-cat="beauty" onclick="filterCatalog('beauty', this)">Красота и ЖКТ</button>
-      </div>
-
-      <!-- Панель управления каруселью (счётчик и стрелки) -->
-      <div class="carousel-controls-bar">
-        <div class="carousel-counter">
-          Препарат <span id="carouselActiveIdx">1</span> из <span id="carouselTotal">17</span>
-        </div>
-        <div class="carousel-btns-group">
-          <button type="button" class="carousel-btn" id="carouselPrevBtn" onclick="scrollCarousel(-1)" title="Предыдущая" aria-label="Предыдущая">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m15 18-6-6 6-6"/></svg>
-          </button>
-          <button type="button" class="carousel-btn" id="carouselNextBtn" onclick="scrollCarousel(1)" title="Следующая" aria-label="Следующая">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Витрина-карусель -->
-      <div class="carousel-viewport-box">
-        <div class="carousel-cards-track" id="carouselCardsTrack">
-          <!-- Слайды генерируются через JS -->
-        </div>
-      </div>
-
-      <!-- Индикаторные точки карусели -->
-      <div class="carousel-dots-list" id="carouselDotsList">
-        <!-- Генерируются через JS -->
-      </div>
-    </section>
-
-    <!-- ЭКРАН 2: ОПРОСНИК (SCREEN 2) -->
-    <section class="screen-panel" id="screenPanel2">
-      <div class="quest-box">
-        <div class="bento-card" id="quizCardBox">
-          <!-- Прогресс интегрирован в шапку карточки опроса -->
-          <div class="quest-progress-header">
-            <div class="quest-meta-row">
-              <span id="quizStepText">Вопрос 1 из 10</span>
-              <span class="quest-sub-tag">Персональный скрининг</span>
-            </div>
-            <div class="quest-track-bar">
-              <div id="quizFillBar" class="quest-fill-bar" style="width: 10%;"></div>
-            </div>
-          </div>
-
-          <div id="quizStepContainer">
-            <!-- Вопрос генерируется через JS -->
-          </div>
-
-          <div class="quest-nav-footer">
-            <button type="button" id="quizBackBtn" class="btn-quest-prev" onclick="handleQuizPrev()" disabled>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-              <span>Назад</span>
-            </button>
-            <button type="button" id="quizForwardBtn" class="btn-quest-next" onclick="handleQuizNext()">
-              <span>Далее</span>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
-            </button>
-          </div>
-        </div>
-
-        <!-- Контейнер результатов опроса -->
-        <div id="quizResultsContainer" style="display: none;">
-          <!-- Результаты генерируются через JS -->
-        </div>
-      </div>
-    </section>
-
-    <!-- ЭКРАН 3: ГРАФИК ПРИЁМА (SCREEN 3) -->
-    <section class="screen-panel" id="screenPanel3">
-      <div class="carousel-section-hdr" style="margin-bottom: 20px;">
-        <div class="carousel-title-col">
-          <h2>Умный график приёма</h2>
-          <p>Оптимальное распределение нутрицевтиков по биологическим часам</p>
-        </div>
-        <button type="button" class="btn-header-cta" onclick="switchTab(2)">
-          <span>Пройти тест для настройки</span>
-        </button>
-      </div>
-
-      <div class="home-grid" style="margin-bottom: 20px;">
-        <div class="bento-card">
-          <div class="badge-tag">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/></svg>
-            Утро • Завтрак
-          </div>
-          <div style="font-size: 14.5px; font-weight: 600; color: var(--text-title); margin-bottom: 8px;">Что принимать утром:</div>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-sub);">
-            <li>• <strong style="color: var(--text-title);">Хлорофилл</strong> — за 20–30 минут до завтрака натощак со стаканом тёплой воды.</li>
-            <li>• <strong style="color: var(--text-title);">Коллаген + Витамин C</strong> — утром натощак для максимального синтеза волокон дермы.</li>
-            <li>• <strong style="color: var(--text-title);">Витамин D3 + Омега-3</strong> — во время завтрака с полезными жирами.</li>
-            <li>• <strong style="color: var(--text-title);">Железо</strong> — отдельно от чая, кофе и молочных продуктов.</li>
-          </ul>
-        </div>
-
-        <div class="bento-card">
-          <div class="badge-tag" style="color: var(--accent-amber);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            День • Обед и активность
-          </div>
-          <div style="font-size: 14.5px; font-weight: 600; color: var(--text-title); margin-bottom: 8px;">Что принимать днём:</div>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-sub);">
-            <li>• <strong style="color: var(--text-title);">Коэнзим Q10</strong> — во время обеда для клеточной энергии митохондрий.</li>
-            <li>• <strong style="color: var(--text-title);">Цинк</strong> — во время обеда (приём натощак может вызывать тошноту).</li>
-            <li>• <strong style="color: var(--text-title);">L-Цитруллин</strong> — за 30–45 минут до тренировки для кровотока.</li>
-            <li>• <strong style="color: var(--text-title);">BCAA и Креатин</strong> — перед, во время или сразу после тренировки.</li>
-            <li>• <strong style="color: var(--text-title);">Протеин (Whey)</strong> — в течение 30–60 минут после нагрузки для восстановления.</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="bento-card">
-        <div class="badge-tag" style="color: var(--navy);">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-          Вечер • Ужин и подготовка ко сну
-        </div>
-        <div style="font-size: 14.5px; font-weight: 600; color: var(--text-title); margin-bottom: 8px;">Что принимать вечером:</div>
-        <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-sub);">
-          <li>• <strong style="color: var(--text-title);">Магний (Хелат / Глицинат)</strong> — во время или после ужина для расслабления мышц.</li>
-          <li>• <strong style="color: var(--text-title);">ГАМК (GABA)</strong> — за 40 минут до сна на пустой желудок.</li>
-          <li>• <strong style="color: var(--text-title);">Мелатонин</strong> — за 30 минут до сна при полной темноте.</li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ЭКРАН 4: ХИМИЧЕСКАЯ ЛАБОРАТОРИЯ (SCREEN 4) -->
-    <section class="screen-panel" id="screenPanel4">
-      <div class="carousel-section-hdr" style="margin-bottom: 20px;">
-        <div class="carousel-title-col">
-          <h2>Химическая лаборатория</h2>
-          <p>Молекулярный калькулятор, пересчёт фармацевтических солей и биогенная таблица Менделеева</p>
-        </div>
-      </div>
-
-      <!-- Внутренняя панель вкладок лаборатории (Segmented Control — 100% без коллизий) -->
-      <div class="chem-subtabs-bar">
-        <button type="button" class="chem-subtab-btn active" data-tab="calc" onclick="switchChemSubTab('calc')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
-          <span class="chem-tab-title-short">Формулы</span>
-          <span class="chem-tab-title-full">Калькулятор формул</span>
-        </button>
-        <button type="button" class="chem-subtab-btn" data-tab="pharma" onclick="switchChemSubTab('pharma')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>
-          <span class="chem-tab-title-short">Соли и дозы</span>
-          <span class="chem-tab-title-full">Чистое вещество (соли)</span>
-        </button>
-        <button type="button" class="chem-subtab-btn" data-tab="periodic" onclick="switchChemSubTab('periodic')">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="M15 3v18"/></svg>
-          <span class="chem-tab-title-short">Таблица</span>
-          <span class="chem-tab-title-full">Таблица Менделеева</span>
-        </button>
-      </div>
-
-      <!-- ВКЛАДКА 1: МОЛЕКУЛЯРНЫЙ КАЛЬКУЛЯТОР ФОРМУЛ -->
-      <div class="chem-tab-content active" id="chemView_calc">
-        <div class="chem-formula-card">
-          <label style="display: block; font-size: 14px; font-weight: 600; color: var(--text-title); margin-bottom: 8px;">
-            Введите химическую формулу вещества:
-          </label>
-          <div style="display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;">
-            <div class="chem-input-wrap">
-              <span class="chem-input-icon" aria-hidden="true">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
-              </span>
-              <input type="text" id="chemFormulaInput" class="chem-input-field" placeholder="Например: C6H12O6, Mg3(C6H5O7)2, NaCl, FeSO4*7H2O" value="C6H12O6" oninput="runFormulaCalculation()" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
-            </div>
-            <button type="button" class="btn-quest-next" onclick="runFormulaCalculation()" style="padding: 11px 22px; font-weight: 600;">Рассчитать</button>
-          </div>
-
-          <!-- Центрированные пресеты с объемом и тенью -->
-          <div class="chem-presets-label">Быстрые примеры для анализа:</div>
-          <div class="chem-presets-row">
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C6H12O6')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Глюкоза (C6H12O6)</span>
-            </button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C8H10N4O2')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Кофеин (C8H10N4O2)</span>
-            </button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C27H44O')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Витамин D3 (C27H44O)</span>
-            </button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C9H8O4')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Аспирин (C9H8O4)</span>
-            </button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('C22H32O2')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>ДГК / DHA (C22H32O2)</span>
-            </button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('Mg3(C6H5O7)2')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Цитрат магния</span>
-            </button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('FeSO4*7H2O')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Железный купорос</span>
-            </button>
-            <button type="button" class="chem-preset-chip" onclick="setFormulaPreset('NaCl')">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Соль NaCl</span>
-            </button>
-          </div>
-
-          <div id="chemFormulaError" style="display: none; color: #ef4444; font-size: 13px; margin-top: 12px; padding: 10px 14px; background: rgba(239, 68, 68, 0.1); border-radius: 8px;"></div>
-        </div>
-
-        <!-- Результаты расчета формулы -->
-        <div id="chemFormulaResultCard" class="chem-formula-card" style="display: none;">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; border-bottom: 1px solid var(--card-border); padding-bottom: 14px;">
+      <!-- 01 · OVERVIEW -->
+      <section class="view active" id="view-overview">
+        <div class="hero-split">
+          <div class="hero-editorial">
             <div>
-              <div style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 2px;">Молекулярная формула</div>
-              <h3 id="chemFormattedFormulaTitle" style="font-size: 22px; font-weight: 700; color: var(--text-title); margin: 0;">-</h3>
-            </div>
-            <div style="text-align: right;">
-              <div style="font-size: 12.5px; color: var(--text-sub); margin-bottom: 2px;">Молярная масса (ММ)</div>
-              <div id="chemMolarMassValue" style="font-size: 24px; font-weight: 800; color: var(--primary);">-</div>
-            </div>
-          </div>
-
-          <div style="margin-bottom: 20px;">
-            <div style="display: flex; justify-content: space-between; font-size: 13px; color: var(--text-sub); margin-bottom: 8px;">
-              <span>Элементный состав и массовая доля (%):</span>
-              <span id="chemTotalAtomsCount">Всего атомов: -</span>
-            </div>
-            <div id="chemElementsBreakdownBody">
-              <!-- Элементы генерируются скриптом -->
-            </div>
-          </div>
-
-          <!-- Конвертер навески (масса <-> моли <-> молекулы) -->
-          <div style="background: var(--card-sub-bg); border-radius: 14px; padding: 16px; border: 1px solid var(--card-border);">
-            <div style="font-size: 13.5px; font-weight: 600; color: var(--text-title); margin-bottom: 10px;">
-              Конвертер физической массы навески:
-            </div>
-            <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
-              <div style="flex: 1; min-width: 150px;">
-                <label style="font-size: 12px; color: var(--text-sub); display: block; margin-bottom: 4px;">Масса образца (в граммах):</label>
-                <input type="number" id="chemSampleMassInput" class="chem-input-field" value="10" step="any" min="0" oninput="recalcSampleMass()" style="width: 100%;">
-              </div>
-              <div style="flex: 1; min-width: 130px; background: var(--card-bg); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--card-border);">
-                <div style="font-size: 11px; color: var(--text-sub);">Количество вещества:</div>
-                <div id="chemMolesResult" style="font-size: 14px; font-weight: 700; color: var(--text-title);">- моль</div>
-              </div>
-              <div style="flex: 1.2; min-width: 160px; background: var(--card-bg); padding: 10px 14px; border-radius: 10px; border: 1px solid var(--card-border);">
-                <div style="font-size: 11px; color: var(--text-sub);">Число молекул (N_A):</div>
-                <div id="chemMoleculesResult" style="font-size: 14px; font-weight: 700; color: var(--text-title);">-</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ВКЛАДКА 2: ФАРМАЦЕВТИЧЕСКИЙ КАЛЬКУЛЯТОР СОЛЕЙ И ЧИСТОГО ВЕЩЕСТВА -->
-      <div class="chem-tab-content" id="chemView_pharma">
-        <div class="chem-formula-card">
-          <div style="margin-bottom: 16px;">
-            <h3 style="font-size: 18px; font-weight: 700; color: var(--text-title); margin-bottom: 4px;">
-              Калькулятор чистого минерала в добавках и солях
-            </h3>
-            <p style="font-size: 13.5px; color: var(--text-sub); line-height: 1.45;">
-              На этикетках БАД часто указывают массу всей соли (например, «Магния цитрат 1000 мг»), хотя чистого элементарного магния там лишь 112 мг. Калькулятор мгновенно рассчитывает реальную дозу и % от физиологической нормы.
-            </p>
-          </div>
-
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 18px;">
-            <div>
-              <label style="font-size: 12.5px; font-weight: 600; color: var(--text-title); display: block; margin-bottom: 6px;">
-                1. Выберите минерал:
-              </label>
-              <select id="pharmaMineralSelect" class="chem-select-field" onchange="onPharmaMineralChange()">
-                <option value="magnesium">Магний (Mg)</option>
-                <option value="iron">Железо (Fe)</option>
-                <option value="zinc">Цинк (Zn)</option>
-                <option value="calcium">Кальций (Ca)</option>
-                <option value="potassium">Калий (K)</option>
-                <option value="selenium">Селен (Se)</option>
-              </select>
-            </div>
-
-            <div>
-              <label style="font-size: 12.5px; font-weight: 600; color: var(--text-title); display: block; margin-bottom: 6px;">
-                2. Химическая форма / соль:
-              </label>
-              <select id="pharmaFormSelect" class="chem-select-field" onchange="recalculatePharmaDose()">
-                <!-- Опции подставляются через JS -->
-              </select>
-            </div>
-
-            <div>
-              <label style="font-size: 12.5px; font-weight: 600; color: var(--text-title); display: block; margin-bottom: 6px;">
-                3. Масса капсулы / таблетки (мг):
-              </label>
-              <input type="number" id="pharmaMassInput" class="chem-input-field" value="500" step="10" min="1" oninput="recalculatePharmaDose()">
-            </div>
-          </div>
-
-          <!-- Результат пересчета -->
-          <div class="pharma-split-container">
-            <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px;">
-              <div>
-                <div style="font-size: 11.5px; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.04em;">Чистое элементарное вещество:</div>
-                <div id="pharmaPureVal" style="font-size: 30px; font-weight: 800; color: #10b981; line-height: 1.1;">- мг</div>
-                <div id="pharmaRdaPercent" style="font-size: 13px; font-weight: 600; color: var(--primary); margin-top: 4px;">-</div>
-              </div>
-              <div style="text-align: right;">
-                <div style="font-size: 12px; color: var(--text-sub);">Хелатная / солевая матрица:</div>
-                <div id="pharmaCarrierVal" style="font-size: 20px; font-weight: 700; color: var(--text-sub);">- мг</div>
-                <div id="pharmaFormulaLabel" style="font-size: 13px; color: var(--text-dim); margin-top: 4px;">-</div>
-              </div>
-            </div>
-
-            <!-- Визуальный сплит-бар -->
-            <div class="pharma-split-bar">
-              <div id="pharmaSplitPure" class="pharma-split-pure" style="width: 20%;">20%</div>
-              <div id="pharmaSplitCarrier" class="pharma-split-carrier" style="width: 80%;">80%</div>
-            </div>
-            <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-dim); gap: 12px; flex-wrap: wrap; margin-top: 4px;">
-              <span style="display: inline-flex; align-items: center; gap: 6px;"><span class="chem-legend-dot pure"></span> Чистый ион минерала</span>
-              <span style="display: inline-flex; align-items: center; gap: 6px;"><span class="chem-legend-dot carrier"></span> Органическая кислота / аминокислота (носитель)</span>
-            </div>
-
-            <div style="margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--card-border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-              <div style="font-size: 13px; color: var(--text-main);">
-                <strong>Биодоступность:</strong> <span id="pharmaBioBadge" class="supp-priority-pill" style="font-size: 11.5px;">-</span>
-              </div>
-              <div id="pharmaFormNote" style="font-size: 12.5px; color: var(--text-sub); font-style: italic; max-width: 480px;">-</div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ВКЛАДКА 3: ИНТЕРАКТИВНАЯ ТАБЛИЦА МЕНДЕЛЕЕВА -->
-      <div class="chem-tab-content" id="chemView_periodic">
-        <div class="chem-formula-card" style="padding-bottom: 14px;">
-          <!-- Шапка и поисковик -->
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px; margin-bottom: 16px;">
-            <div>
-              <h3 style="font-size: 18px; font-weight: 700; color: var(--text-title); margin: 0 0 4px;">
-                Периодическая система элементов Д.И. Менделеева
-              </h3>
-              <p style="font-size: 13px; color: var(--text-sub); margin: 0;">
-                Все 118 химических элементов с фокусом на биогенные макро- и микроэлементы здоровья человека
+              <div class="eyebrow">Доказательная нутрицевтика · Издание 2026</div>
+              <h1 class="page-title">Точная <em>фармакопея</em> БАДов и витаминов</h1>
+              <p class="page-lead">
+                Системный справочник по 18 ключевым нутрицевтикам, 54 оригинальным препаратам, биодоступным солям и суточным ритмам приёма — без маркетингового шума.
               </p>
             </div>
-            <div class="chem-search-bar-container">
-              <div class="chem-search-wrap">
-                <span class="chem-search-icon" aria-hidden="true">
-                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="11" cy="11" r="8"/>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"/>
-                  </svg>
-                </span>
-                <input type="text" id="mendeleevSearchInput" class="chem-search-input" placeholder="Поиск (Кальций, Fe, 26, Ferrum)..." oninput="onMendeleevSearch(this)" autocomplete="off">
-                <button type="button" class="chem-search-clear" id="mendeleevClearBtn" onclick="clearMendeleevSearch()" title="Очистить поиск" aria-label="Очистить поиск">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <line x1="18" y1="6" x2="6" y2="18"/>
-                    <line x1="6" y1="6" x2="18" y2="18"/>
-                  </svg>
-                </button>
+            <div class="hero-actions">
+              <button class="btn-primary" data-jump="quiz">Пройти клинический подбор →</button>
+              <button class="btn-ghost" data-jump="atlas">Открыть атлас (18)</button>
+            </div>
+          </div>
+
+          <div class="spotlight-molecule" id="spotlightMolecule"></div>
+        </div>
+
+        <div class="metrics-strip">
+          <div class="metric-cell" data-jump="atlas">
+            <div class="metric-val">18</div>
+            <div class="metric-lbl">Нутрицевтиков</div>
+          </div>
+          <div class="metric-cell" data-jump="atlas">
+            <div class="metric-val">54</div>
+            <div class="metric-lbl">Ориг. препаратов</div>
+          </div>
+          <div class="metric-cell" data-jump="lab">
+            <div class="metric-val">118</div>
+            <div class="metric-lbl">Элементов таблицы</div>
+          </div>
+          <div class="metric-cell" data-jump="team">
+            <div class="metric-val" style="color:var(--copper);">8</div>
+            <div class="metric-lbl">Исследователей</div>
+          </div>
+        </div>
+
+        <div class="quick-matrix">
+          <div class="matrix-tile" data-jump="atlas">
+            <div class="matrix-head"><span>02 · База знаний</span><span>Открыть →</span></div>
+            <h3>Атлас нутрицевтиков</h3>
+            <p>Живой поиск по молекулам, симптомам и брендам (Solgar, NOW Foods, Optimum Nutrition, Doppelherz, Эвалар) с полным клиническим досье.</p>
+          </div>
+          <div class="matrix-tile" data-jump="quiz">
+            <div class="matrix-head"><span>03 · Персонализация</span><span>Начать →</span></div>
+            <h3>Клинический скрининг</h3>
+            <p>10 вопросов о сне, стрессе, рационе и нагрузках — на выходе персональный стек добавок, рекомендации врачей и список анализов.</p>
+          </div>
+          <div class="matrix-tile" data-jump="chrono">
+            <div class="matrix-head"><span>04 · Тайминг</span><span>Смотреть →</span></div>
+            <h3>Хронобиология приёма</h3>
+            <p>Разведение веществ на Утро, День и Вечер с учётом синергии и антагонизма усвоения.</p>
+          </div>
+          <div class="matrix-tile" data-jump="lab">
+            <div class="matrix-head"><span>05 · Биохимия</span><span>Открыть →</span></div>
+            <h3>Молекулярная лаборатория</h3>
+            <p>Калькулятор молярной массы любых формул, пересчёт чистых солей (цитрат, хелат, оксид) и биогенная таблица Менделеева.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02 · ATLAS -->
+      <section class="view" id="view-atlas">
+        <div class="eyebrow">02 · Интерактивный реестр</div>
+        <h2 class="page-title">Атлас <em>нутрицевтиков</em></h2>
+        <p class="page-lead">Нажмите на любую молекулу, чтобы открыть полное досье с механизмами действия, дозировками, брендами и противопоказаниями.</p>
+
+        <div class="atlas-toolbar">
+          <div class="search-box">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--ink-dim);flex-shrink:0;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="atlasSearch" type="text" placeholder="Поиск: магний, D3, Solgar, сон…">
+          </div>
+          <div class="filter-pills" id="atlasFilters"></div>
+        </div>
+
+        <div id="atlasCount" style="font-family:var(--font-mono);font-size:11.5px;color:var(--ink-dim);margin-bottom:14px;"></div>
+        <div class="atlas-grid" id="atlasGrid"></div>
+      </section>
+
+      <!-- 03 · CLINICAL QUIZ -->
+      <section class="view" id="view-quiz">
+        <div class="eyebrow">03 · Алгоритм подбора</div>
+        <h2 class="page-title">Клинический <em>скрининг</em></h2>
+        <p class="page-lead">Ответьте на 10 вопросов — система сформирует приоритетный стек, безопасный график приёма и список профильных специалистов.</p>
+
+        <div class="wizard-wrap">
+          <div class="wizard-rail"><div class="wizard-rail-fill" id="wizardRailFill" style="width:10%;"></div></div>
+          <div id="wizardMount"></div>
+        </div>
+      </section>
+
+      <!-- 04 · CHRONOBIOLOGY -->
+      <section class="view" id="view-chrono">
+        <div class="eyebrow">04 · Циркадная фармакокинетика</div>
+        <h2 class="page-title">Хронобиология <em>приёма</em></h2>
+        <p class="page-lead" id="chronoSourceBadge">Эталонный базовый график (пройдите тест для персонализации)</p>
+
+        <div class="chrono-grid">
+          <div class="chrono-col">
+            <div class="chrono-head"><span>07:00 – 10:00</span><h3>Утро и завтрак</h3></div>
+            <div id="chrono-morning" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+          <div class="chrono-col">
+            <div class="chrono-head"><span>12:00 – 16:00</span><h3>День и обед</h3></div>
+            <div id="chrono-day" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+          <div class="chrono-col">
+            <div class="chrono-head"><span>19:00 – 23:00</span><h3>Вечер и сон</h3></div>
+            <div id="chrono-evening" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+
+        <div class="synergy-grid">
+          <div class="dossier-block" style="border-color:rgba(59,209,159,0.32);">
+            <h4 style="color:var(--jade);">Синергия (усиливают друг друга)</h4>
+            <ul>
+              <li><strong>Витамин D3 + Омега-3:</strong> жирорастворимый D3 усваивается в 1.5–2 раза лучше с липидами.</li>
+              <li><strong>Витамин C + Коллаген / Железо:</strong> аскорбат — обязательный кофактор синтеза коллагена.</li>
+              <li><strong>Магний + Витамины группы B:</strong> B6 выступает проводником магния внутрь клетки.</li>
+            </ul>
+          </div>
+          <div class="dossier-block" style="border-color:rgba(240,115,139,0.32);">
+            <h4 style="color:var(--rose);">Антагонизм (разносить на 2–4 часа)</h4>
+            <ul>
+              <li><strong>Кальций / Магний vs Железо:</strong> конкурируют за одни и те же транспортёры в кишечнике.</li>
+              <li><strong>Цинк vs Медь:</strong> длительный приём высоких доз цинка снижает усвоение меди.</li>
+              <li><strong>Кофеин / Танины чая:</strong> блокируют всасывание железа и части витаминов группы B.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 · MOLECULAR LAB -->
+      <section class="view" id="view-lab">
+        <div class="eyebrow">05 · Биохимический инструментарий</div>
+        <h2 class="page-title">Молекулярная <em>лаборатория</em></h2>
+        <p class="page-lead">Точный расчёт молярных масс, пересчёт элементарных минералов из фармацевтических солей и биогенный справочник 118 элементов.</p>
+
+        <div class="lab-tabs">
+          <button class="lab-tab active" data-lab="formula">Калькулятор формул</button>
+          <button class="lab-tab" data-lab="pharma">Пересчёт солей</button>
+          <button class="lab-tab" data-lab="ptable">Таблица Менделеева (118)</button>
+        </div>
+
+        <!-- Lab 1: Formula Calculator -->
+        <div class="lab-panel active" id="lab-formula">
+          <div class="lab-box">
+            <div class="lab-input-row">
+              <input class="lab-input" id="labFormulaInput" type="text" value="C6H8O6" placeholder="Введите формулу, напр. Mg3(C6H5O7)2">
+              <button class="btn-primary" id="btnCalcFormula">Рассчитать</button>
+            </div>
+            <div class="filter-pills" style="margin-bottom:18px;">
+              <button class="pill" data-preset="C6H8O6">Витамин C</button>
+              <button class="pill" data-preset="C27H44O">Витамин D3</button>
+              <button class="pill" data-preset="Mg3(C6H5O7)2">Цитрат магния</button>
+              <button class="pill" data-preset="C4H8MgN2O4">Бисглицинат Mg</button>
+              <button class="pill" data-preset="C13H16N2O2">Мелатонин</button>
+              <button class="pill" data-preset="C4H9N3O2">Креатин</button>
+            </div>
+            <div id="labFormulaResult"></div>
+          </div>
+        </div>
+
+        <!-- Lab 2: Pharma Mineral Salt Converter -->
+        <div class="lab-panel" id="lab-pharma">
+          <div class="lab-box">
+            <div class="lab-input-row">
+              <select class="lab-input" id="labMinSelect"></select>
+              <select class="lab-input" id="labFormSelect"></select>
+              <input class="lab-input" id="labDoseInput" type="number" min="1" max="5000" value="400" placeholder="Доза элемента (мг)">
+            </div>
+            <div id="labPharmaResult"></div>
+          </div>
+        </div>
+
+        <!-- Lab 3: Periodic Table -->
+        <div class="lab-panel" id="lab-ptable">
+          <div class="lab-box">
+            <div class="atlas-toolbar" style="margin-top:0;">
+              <div class="search-box">
+                <input id="ptSearch" type="text" placeholder="Элемент: Mg, Магний, 12…">
               </div>
-              <div id="mendeleevSearchCount" class="chem-search-count-badge">118 элементов</div>
+              <div class="filter-pills">
+                <button class="pill active" data-ptfilter="all">Все 118</button>
+                <button class="pill" data-ptfilter="bio">Биогенные</button>
+                <button class="pill" data-ptfilter="nonmetal">Неметаллы</button>
+                <button class="pill" data-ptfilter="alkaline-earth">Щёлочнозем.</button>
+                <button class="pill" data-ptfilter="transition">Переходные</button>
+              </div>
             </div>
-          </div>
-
-          <!-- Строка управления (Фильтры + Зум) -->
-          <div class="mendeleev-controls-row">
-            <div class="mendeleev-filters-bar">
-              <span style="font-size: 12px; font-weight: 600; color: var(--text-sub); margin-right: 2px;">Фильтр:</span>
-              <button type="button" class="mendeleev-filter-btn active" onclick="filterMendeleev('all', this)">Все</button>
-              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('bio', this)">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
-                Биогенные
-              </button>
-              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('metal', this)">Металлы</button>
-              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('nonmetal', this)">Неметаллы</button>
-              <button type="button" class="mendeleev-filter-btn" onclick="filterMendeleev('gas', this)">Газы</button>
-            </div>
-
-            <!-- Панель масштабирования таблицы Менделеева -->
-            <div class="mendeleev-zoom-bar" title="Масштабирование таблицы">
-              <button type="button" class="mendeleev-zoom-btn" onclick="zoomMendeleev(-0.15)" title="Уменьшить масштаб" aria-label="Уменьшить масштаб">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <span id="mendeleevZoomBadge" class="mendeleev-zoom-badge" onclick="resetMendeleevZoom()" title="Сбросить масштаб (100%)">100%</span>
-              <button type="button" class="mendeleev-zoom-btn" onclick="zoomMendeleev(0.15)" title="Увеличить масштаб" aria-label="Увеличить масштаб">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-              </button>
-              <button type="button" class="mendeleev-zoom-btn" onclick="resetMendeleevZoom()" title="Сбросить масштаб" aria-label="Сбросить масштаб">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="chem-info-note">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
-            <span>Нажмите на любой элемент для изучения биологической роли, нормы и источников. Доступно масштабирование и прокрутка.</span>
-          </div>
-
-          <!-- Интерактивная решётка таблицы с поддержкой зума -->
-          <div class="mendeleev-table-wrap" id="mendeleevTableWrap">
-            <div class="mendeleev-grid" id="mendeleevGridContainer">
-              <!-- Ячейки 118 элементов Менделеева генерируются через chemlab.js -->
+            <div class="ptable-scroll">
+              <div class="ptable-grid" id="ptableGrid"></div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- МОДАЛЬНОЕ ОКНО ЭЛЕМЕНТА ТАБЛИЦЫ МЕНДЕЛЕЕВА -->
-    <div id="chemElementModalBackdrop" class="chem-element-modal-backdrop" onclick="if(event.target===this)closeElementModal()">
-      <div class="chem-element-modal-card" id="chemElementModalContent">
-        <!-- Контент элемента -->
-      </div>
-    </div>
+      <!-- 06 · TEAM & SAFETY -->
+      <section class="view" id="view-team">
+        <div class="eyebrow">06 · Научный коллектив и этика</div>
+        <h2 class="page-title">Команда <em>проекта</em></h2>
+        <p class="page-lead">Проект «Код Добавки» создан командой из 8 исследователей как открытый образовательный путеводитель по доказательной нутрицевтике.</p>
 
-    <!-- ЭКРАН 5: БЕЗОПАСНОСТЬ (SCREEN 5) -->
-    <section class="screen-panel" id="screenPanel5">
-      <div class="carousel-section-hdr" style="margin-bottom: 20px;">
-        <div class="carousel-title-col">
-          <h2>Безопасность и авторы</h2>
-          <p>Доказательная нутрициология, правила синергии и научный коллектив</p>
-        </div>
-      </div>
+        <div class="authors-grid" id="authorsGrid"></div>
 
-      <div class="home-grid">
-        <div class="bento-card">
-          <div class="badge-tag" style="color: var(--accent-rose);">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            Медицинский дисклеймер
-          </div>
-          <p style="font-size: 13.5px; color: var(--text-sub); line-height: 1.55; margin-bottom: 12px;">
-            Биологически активные добавки (БАД) не являются лекарственными средствами. Информация, представленная на сайте, носит ознакомительный характер.
-          </p>
-          <p style="font-size: 13.5px; color: var(--text-sub); line-height: 1.55;">
-            Перед началом курсового приёма любых добавок обязательно сдайте базовые анализы (общий анализ крови, ферритин, 25(OH)D) и проконсультируйтесь с лечащим врачом.
-          </p>
-        </div>
-
-        <div class="bento-card">
-          <div class="badge-tag">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            Правила синергии
-          </div>
-          <ul style="list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--text-sub);">
-            <li>• <strong style="color: var(--text-title);">Железо + Витамин C</strong> = максимальное всасывание в ЖКТ.</li>
-            <li>• <strong style="color: var(--text-title);">Железо и Кальций</strong> — антагонисты, разносить минимум на 4 часа.</li>
-            <li>• <strong style="color: var(--text-title);">Витамин D3 + K2 + Кальций</strong> — безопасное направление кальция в костную ткань.</li>
-            <li>• <strong style="color: var(--text-title);">Цинк при долгом приёме</strong> истощает медь, требуется курсовой контроль.</li>
+        <div class="dossier-block" style="border-color:rgba(214,162,102,0.38);">
+          <h4>Принципы безопасности и медицинский дисклеймер</h4>
+          <ul>
+            <li>Информация на сайте носит исключительно научно-образовательный характер и не заменяет очную консультацию врача.</li>
+            <li>Перед приёмом высоких доз витамина D, железа, йода или комплексов сдайте базовые лабораторные анализы (25-OH D, ферритин, ОАК, биохимия).</li>
+            <li>При беременности, лактации, аутоиммунных или хронических заболеваниях согласовывайте любые добавки со специалистом.</li>
           </ul>
         </div>
-      </div>
+      </section>
 
-      <!-- НАУЧНЫЙ КОЛЛЕКТИВ И АВТОРЫ ПРОЕКТА -->
-      <div class="team-section-box">
-        <div class="carousel-section-hdr" style="margin-bottom: 14px;">
-          <div class="carousel-title-col">
-            <div class="badge-tag" style="margin-bottom: 6px;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-              Авторы проекта
-            </div>
-            <h3 style="font-size: 17px; font-weight: 600; color: var(--text-title);">Авторы проекта «Код Добавки»</h3>
-            <p style="font-size: 12.5px; color: var(--text-sub); margin-top: 3px;">
-              Команда создателей и исследователей проекта
-            </p>
-          </div>
-        </div>
+    </main>
+  </div>
 
-        <div class="team-grid">
-          <!-- 1. Кязимов Нурлан -->
-          <div class="team-card">
-            <div class="team-avatar">КН</div>
-            <div class="team-name">Кязимов Нурлан</div>
-          </div>
-
-          <!-- 2. Амбарцумян Мариета -->
-          <div class="team-card">
-            <div class="team-avatar">АМ</div>
-            <div class="team-name">Амбарцумян Мариета</div>
-          </div>
-
-          <!-- 3. Кулунчакова Эльбике -->
-          <div class="team-card">
-            <div class="team-avatar">КЭ</div>
-            <div class="team-name">Кулунчакова Эльбике</div>
-          </div>
-
-          <!-- 4. Даудова Мадина -->
-          <div class="team-card">
-            <div class="team-avatar">ДМ</div>
-            <div class="team-name">Даудова Мадина</div>
-          </div>
-
-          <!-- 5. Дербеденева Екатерина -->
-          <div class="team-card">
-            <div class="team-avatar">ДЕ</div>
-            <div class="team-name">Дербеденева Екатерина</div>
-          </div>
-
-          <!-- 6. Махмудова Оглангерек -->
-          <div class="team-card">
-            <div class="team-avatar">МО</div>
-            <div class="team-name">Махмудова Оглангерек</div>
-          </div>
-
-          <!-- 7. Чернова Анна -->
-          <div class="team-card">
-            <div class="team-avatar">ЧА</div>
-            <div class="team-name">Чернова Анна</div>
-          </div>
-
-          <!-- 8. Магомедова Айшат -->
-          <div class="team-card">
-            <div class="team-avatar">МА</div>
-            <div class="team-name">Магомедова Айшат</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Подвал сайта -->
-    <footer class="site-footer">
-      <div style="margin-bottom: 6px; font-weight: 500;">
-        Авторы: Кязимов Нурлан, Амбарцумян Мариета, Кулунчакова Эльбике, Даудова Мадина, Дербеденева Екатерина, Махмудова Оглангерек, Чернова Анна, Магомедова Айшат
-      </div>
+  <!-- Slide-Over Clinical Dossier Drawer -->
+  <div class="dossier-backdrop" id="dossierBackdrop"></div>
+  <aside class="dossier-drawer" id="dossierDrawer" aria-label="Клиническое досье">
+    <div class="dossier-head">
       <div>
-        Проект «Код Добавки» • Доказательный научный путеводитель по БАДам и витаминам • 2026
+        <h3 id="dossierTitle" style="font-family:var(--font-display);font-size:20px;font-weight:700;">—</h3>
+        <div id="dossierLatin" class="atlas-latin"></div>
       </div>
-    </footer>
-
-  </div>
-
-  <!-- МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ БАДА (ГАРАНТИРОВАННОЕ ЗАКРЫТИЕ ПО КРЕСТИКУ) -->
-  <div id="modalBackdropLayer" class="modal-backdrop-layer" onclick="handleBackdropClick(event)">
-    <div class="modal-content-panel" onclick="event.stopPropagation()">
-      <!-- Кнопка-крестик с безусловным закрытием -->
-      <button type="button" class="modal-close-cross" onclick="forceCloseModal()" title="Закрыть окно" aria-label="Закрыть">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-      </button>
-
-      <div id="modalContentTarget">
-        <!-- Контент модалки генерируется через JS -->
-      </div>
+      <button class="icon-btn" id="btnDossierClose" aria-label="Закрыть">✕</button>
     </div>
-  </div>
+    <div class="dossier-body" id="dossierBody"></div>
+  </aside>
 
-  <!-- Всплывающий тост уведомления -->
-  <div class="cyber-toast" id="cyberToast">
-    <div style="width: 8px; height: 8px; border-radius: 50%; background: var(--primary);"></div>
-    <span id="cyberToastText">Скопировано в буфер</span>
-  </div>
+  <div class="toast" id="toast"></div>
 
-  <!-- НАВИГАЦИОННАЯ ПАНЕЛЬ (SPOTLIGHT GLASSY NAVIGATION) -->
-  <nav class="spotlight-nav" id="spotlightNav" aria-label="Основная навигация">
-    <div class="spotlight-rig" id="spotlightRig" aria-hidden="true">
-      <div class="spotlight-led"></div>
-      <div class="spotlight-beam"></div>
-    </div>
-
-    <button class="nav-item active" type="button" data-tab="0" aria-label="Главная" title="Главная">
-      <svg viewBox="0 0 24 24">
-        <path d="M3 10.5L12 3l9 7.5" />
-        <path d="M5 9.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19V9.5" />
-        <path d="M9.5 20.5v-6a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1v6" />
-      </svg>
-    </button>
-
-    <button class="nav-item" type="button" data-tab="1" aria-label="Каталог" title="Каталог">
-      <svg viewBox="0 0 24 24">
-        <rect width="7" height="7" x="3" y="3" rx="1.5" />
-        <rect width="7" height="7" x="14" y="3" rx="1.5" />
-        <rect width="7" height="7" x="14" y="14" rx="1.5" />
-        <rect width="7" height="7" x="3" y="14" rx="1.5" />
-      </svg>
-    </button>
-
-    <button class="nav-item" type="button" data-tab="2" aria-label="Тест подбора" title="Опрос">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 8v8" />
-        <path d="M8 12h8" />
-      </svg>
-    </button>
-
-    <button class="nav-item" type="button" data-tab="3" aria-label="График приёма" title="График">
-      <svg viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <polyline points="12 6 12 12 16 14" />
-      </svg>
-    </button>
-
-    <button class="nav-item" type="button" data-tab="4" aria-label="Химическая лаборатория" title="Лаборатория">
-      <svg viewBox="0 0 24 24">
-        <path d="M10 2v6.292a7 7 0 1 0 4 0V2h-4Z" />
-        <path d="M8.5 2h7" />
-        <path d="M8.5 14h7" />
-      </svg>
-    </button>
-
-    <button class="nav-item" type="button" data-tab="5" aria-label="Авторы и безопасность" title="О проекте">
-      <svg viewBox="0 0 24 24">
-        <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
-      </svg>
-    </button>
-  </nav>
-
-  <!-- Подключение скриптов базы данных и приложения -->
-  <script src="assets/js/data.js?v=3.6"></script>
-  <script src="assets/js/chemlab.js?v=5.5"></script>
-  <script src="assets/js/app.js?v=5.5"></script>
+  <!-- Exact Original Data Modules + Brand-New Atelier Engine -->
+  <script src="assets/js/data.js?v=7.0"></script>
+  <script src="assets/js/chemlab.js?v=7.0"></script>
+  <script src="assets/js/atelier.js?v=7.0"></script>
 </body>
 </html>
